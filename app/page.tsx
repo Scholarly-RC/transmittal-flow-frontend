@@ -68,6 +68,12 @@ type QueuePrefix = "pre" | "trn" | "mon";
 
 type DashboardQueryParams = Record<string, string | string[] | undefined>;
 
+function copyFromQuery(value: string | string[] | undefined, fallback = "") {
+  const raw = firstValue(value);
+  if (!raw) return fallback;
+  return decodeURIComponent(raw.replace(/\+/g, " "));
+}
+
 function readQueueFilters(
   params: DashboardQueryParams,
   prefix: QueuePrefix,
@@ -127,7 +133,7 @@ const OWNER_OPTIONS = [
   "WARD",
   "BILLING",
   "CLAIMS",
-  "SUPERVISOR",
+  "CLAIMS_SUPERVISOR",
   "LIAISON",
   "MONITORING",
   "MANAGEMENT",
@@ -144,6 +150,8 @@ export default async function Home({
   }
 
   const params = await searchParams;
+  const noticeMessage = copyFromQuery(params.notice);
+  const errorMessage = copyFromQuery(params.error);
   const queueFiltersByPrefix: Record<QueuePrefix, DashboardQueueFilters> = {
     pre: readQueueFilters(params, "pre"),
     trn: readQueueFilters(params, "trn"),
@@ -260,12 +268,23 @@ export default async function Home({
                   Signed in as{" "}
                   <strong>{currentUser.name || currentUser.username}</strong>
                 </span>
-                <form action={logoutAction}>
-                  <button type="submit" className="logout-button">
-                    <LogOut size={14} /> Sign out
-                  </button>
-                </form>
+                <div className="hero-user-actions">
+                  <Button asChild size="sm" className="create-case-link">
+                    <Link href="/cases/new">Create Case</Link>
+                  </Button>
+                  <form action={logoutAction}>
+                    <button type="submit" className="logout-button">
+                      <LogOut size={14} /> Sign out
+                    </button>
+                  </form>
+                </div>
               </div>
+              {noticeMessage ? (
+                <p className="status-message notice">{noticeMessage}</p>
+              ) : null}
+              {errorMessage ? (
+                <p className="status-message error">{errorMessage}</p>
+              ) : null}
               <div className="hero-metric-grid">
                 {summaryCards.map((card) => (
                   <Card
