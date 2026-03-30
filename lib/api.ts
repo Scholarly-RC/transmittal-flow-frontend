@@ -1,0 +1,407 @@
+export const apiBaseUrl =
+  process.env.API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "http://localhost:8000";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+export type AuthTokenResponse = {
+  access_token: string;
+  token_type: string;
+};
+
+export type AuthUser = {
+  id: string;
+  username: string;
+  role: string;
+  name: string | null;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type CaseSummary = {
+  all_active_claims: number;
+  registered_cases: number;
+  in_house_cases: number;
+  discharged_cases: number;
+  cases_in_pbef_preparation: number;
+  cases_for_completeness_check: number;
+  deficient_cases: number;
+  cases_for_scanning: number;
+  cases_for_final_review: number;
+  ready_for_transmittal_cases: number;
+  transmitted_cases: number;
+  returned_claims: number;
+  approved_claims: number;
+  paid_collected_claims: number;
+  closed_claims: number;
+};
+
+export type QueueItem = {
+  id: string;
+  case_id: string;
+  case_number: string;
+  patient_name: string;
+  ward_unit: string;
+  attending_physician: string;
+  main_status: string;
+  sub_status: string | null;
+  current_stage: string;
+  current_owner_role: string;
+  owner: string;
+  admission_date: string;
+  discharge_date: string | null;
+  date_transmitted: string | null;
+  last_updated_at: string;
+  days_in_stage: number;
+  has_deficiency_flag: boolean;
+  pending_action: string;
+  is_deficient: boolean;
+  is_returned: boolean;
+};
+
+export type QueueResponse = {
+  queue: string;
+  items: QueueItem[];
+  total: number;
+};
+
+export type CaseListItem = {
+  id: string;
+  case_number: string;
+  patient_name: string;
+  ward_unit: string;
+  attending_physician: string;
+  main_status: string;
+  sub_status: string | null;
+  current_owner_role: string;
+  admission_date: string;
+  discharge_date: string | null;
+};
+
+export type CaseListResponse = {
+  items: CaseListItem[];
+  total: number;
+};
+
+export type HistoryEntry = {
+  id: number;
+  action_type: string;
+  previous_main_status: string | null;
+  previous_sub_status: string | null;
+  new_main_status: string;
+  new_sub_status: string | null;
+  updated_by_id: string;
+  updated_by_user_id: string | null;
+  updated_by_role: string;
+  updated_by_name: string | null;
+  remarks: string | null;
+  metadata_json: string | null;
+  created_at: string;
+};
+
+export type Transmittal = {
+  id: number;
+  date_transmitted: string;
+  mode_of_transmittal: string;
+  philhealth_branch: string;
+  reference_number: string;
+  acknowledgement_details: string | null;
+  proof_of_transmittal: string;
+  transmitted_by: string;
+  created_at: string;
+};
+
+export type CaseDetail = {
+  case: {
+    id: string;
+    patient_id: string;
+    case_number: string;
+    patient_name: string;
+    philhealth_pin: string;
+    membership_category: string;
+    initial_eligibility_check: string;
+    attending_physician: string;
+    ward_unit: string;
+  };
+  workflow: {
+    main_status: string;
+    sub_status: string | null;
+    current_owner_role: string;
+    pending_action: string;
+    is_deficient: boolean;
+    is_returned: boolean;
+    remarks: string | null;
+    deficiency_reason: string | null;
+    return_reason: string | null;
+  };
+  milestones: {
+    admission_date: string;
+    discharge_date: string | null;
+    discharge_remarks: string | null;
+    created_at: string;
+    updated_at: string;
+    closure_date: string | null;
+  };
+  preparation: {
+    pbef_started_at: string | null;
+    pbef_completed_at: string | null;
+    completeness_checked_at: string | null;
+    scanning_date: string | null;
+    final_review_date: string | null;
+    batch_reference: string | null;
+  };
+  transmittals: Transmittal[];
+  monitoring: {
+    date_transmitted: string | null;
+    philhealth_branch: string | null;
+    monitoring_updated_at: string | null;
+    approval_date: string | null;
+    payment_date: string | null;
+    payment_reference: string | null;
+    latest_status: string | null;
+    latest_status_date: string | null;
+    is_terminal: boolean;
+    requires_reroute: boolean;
+    next_follow_up_action: string;
+  };
+  progress: {
+    phase: string;
+    queue: string;
+    pending_action: string;
+    preparation: {
+      current_step: string | null;
+      completed_steps: number;
+      total_steps: number;
+      is_ready_for_transmittal: boolean;
+    };
+  };
+  follow_up: {
+    requires_follow_up: boolean;
+    follow_up_reason: string | null;
+    assigned_owner: string;
+    recommended_action: string;
+  };
+  history: HistoryEntry[];
+};
+
+export type ManagementAgingBucket = {
+  label: string;
+  min_days: number;
+  max_days: number | null;
+  count: number;
+};
+
+export type ManagementAging = {
+  generated_at: string;
+  total_active_cases: number;
+  delayed_cases: number;
+  delayed_by_queue: Record<string, number>;
+  buckets: ManagementAgingBucket[];
+};
+
+export type ManagementQueueSummary = {
+  queue: string;
+  total_cases: number;
+  delayed_cases: number;
+  deficient_cases: number;
+  returned_cases: number;
+};
+
+export type ManagementSummary = {
+  total_active_cases: number;
+  total_delayed_cases: number;
+  queues: ManagementQueueSummary[];
+};
+
+type QueueName = "preparation" | "transmittal" | "monitoring";
+type QueueParams = {
+  search?: string;
+  owner?: string;
+  sort?: "last_updated_at" | "days_in_stage";
+  order?: "asc" | "desc";
+  limit?: number;
+  offset?: number;
+};
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH";
+  token?: string;
+  body?: unknown;
+  query?: Record<string, string | number | undefined>;
+};
+
+function buildUrl(
+  path: string,
+  query?: Record<string, string | number | undefined>,
+) {
+  const url = new URL(path, apiBaseUrl);
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value === undefined || value === "") continue;
+      url.searchParams.set(key, String(value));
+    }
+  }
+  return url;
+}
+
+function extractErrorMessage(payload: unknown, fallback: string) {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "detail" in payload &&
+    typeof payload.detail === "string"
+  ) {
+    return payload.detail;
+  }
+  return fallback;
+}
+
+async function requestJson<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(buildUrl(path, options.query), {
+    method: options.method ?? "GET",
+    headers,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+
+  const raw = await response.text();
+  const payload = raw ? (JSON.parse(raw) as unknown) : null;
+
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      extractErrorMessage(
+        payload,
+        `Request failed: ${response.status} ${response.statusText}`,
+      ),
+    );
+  }
+
+  return payload as T;
+}
+
+export async function loginWithPassword(username: string, password: string) {
+  return requestJson<AuthTokenResponse>("/auth/login", {
+    method: "POST",
+    body: { username, password },
+  });
+}
+
+export async function getCurrentUser(token: string) {
+  return requestJson<AuthUser>("/auth/me", { token });
+}
+
+export async function getQueue(
+  queueName: QueueName,
+  token: string,
+  params: QueueParams = {},
+) {
+  return requestJson<QueueResponse>(`/cases/queues/${queueName}`, {
+    token,
+    query: {
+      search: params.search,
+      owner: params.owner,
+      sort: params.sort ?? "days_in_stage",
+      order: params.order ?? "desc",
+      limit: params.limit ?? 50,
+      offset: params.offset ?? 0,
+    },
+  });
+}
+
+export type DashboardQueueFilters = {
+  search?: string;
+  owner?: string;
+  sort?: "last_updated_at" | "days_in_stage";
+  order?: "asc" | "desc";
+  limit?: number;
+};
+
+export type DashboardQueueFilterSet = {
+  preparation?: DashboardQueueFilters;
+  transmittal?: DashboardQueueFilters;
+  monitoring?: DashboardQueueFilters;
+};
+
+export async function getDashboardData(
+  token: string,
+  filters: DashboardQueueFilterSet = {},
+) {
+  const preparationFilters = filters.preparation ?? {};
+  const transmittalFilters = filters.transmittal ?? {};
+  const monitoringFilters = filters.monitoring ?? {};
+
+  const [
+    summary,
+    preparationQueue,
+    transmittalQueue,
+    monitoringQueue,
+    cases,
+    managementAging,
+    managementSummary,
+  ] = await Promise.all([
+    requestJson<CaseSummary>("/cases/summary", { token }),
+    getQueue("preparation", token, {
+      search: preparationFilters.search,
+      owner: preparationFilters.owner,
+      sort: preparationFilters.sort ?? "days_in_stage",
+      order: preparationFilters.order ?? "desc",
+      limit: preparationFilters.limit ?? 8,
+    }),
+    getQueue("transmittal", token, {
+      search: transmittalFilters.search,
+      owner: transmittalFilters.owner,
+      sort: transmittalFilters.sort ?? "days_in_stage",
+      order: transmittalFilters.order ?? "desc",
+      limit: transmittalFilters.limit ?? 8,
+    }),
+    getQueue("monitoring", token, {
+      search: monitoringFilters.search,
+      owner: monitoringFilters.owner,
+      sort: monitoringFilters.sort ?? "days_in_stage",
+      order: monitoringFilters.order ?? "desc",
+      limit: monitoringFilters.limit ?? 8,
+    }),
+    requestJson<CaseListResponse>("/cases", { token }),
+    requestJson<ManagementAging>("/cases/management/aging", { token }),
+    requestJson<ManagementSummary>("/cases/management/summary", { token }),
+  ]);
+
+  return {
+    summary,
+    preparationQueue,
+    transmittalQueue,
+    monitoringQueue,
+    cases,
+    managementAging,
+    managementSummary,
+  };
+}
+
+export async function getCaseDetail(caseId: string, token: string) {
+  return requestJson<CaseDetail>(`/cases/${caseId}`, { token });
+}
