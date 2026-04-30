@@ -1,19 +1,10 @@
 import { redirect } from "next/navigation";
 import { loginAction } from "@/app/actions/auth";
+import { QueryParamToast } from "@/components/query-param-toast";
 import { ApiError, getCurrentUser } from "@/lib/api";
 import { clearAccessToken, getAccessToken } from "@/lib/session";
 
-function copyFromError(errorText: string | undefined) {
-  if (!errorText) return "Sign in with your backend account.";
-  return decodeURIComponent(errorText.replace(/\+/g, " "));
-}
-
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const params = await searchParams;
+export default async function LoginPage() {
   const token = await getAccessToken();
 
   if (token) {
@@ -27,15 +18,18 @@ export default async function LoginPage({
     }
   }
 
-  const helperText = copyFromError(params.error);
-
   return (
     <main className="auth-shell">
+      <QueryParamToast
+        queryKey="error"
+        title="Unable to sign in"
+        fallbackMessage="Unable to login."
+      />
       <section className="auth-hero">
         <div>
           <p className="eyebrow">PhilHealth Claims Monitoring</p>
           <h1>Operations Command Desk</h1>
-          <p>{helperText}</p>
+          <p>Sign in with your backend account.</p>
         </div>
         <form action={loginAction} className="auth-form">
           <label htmlFor="username">Username</label>

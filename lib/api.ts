@@ -347,6 +347,21 @@ export type DashboardQueueFilterSet = {
   monitoring?: DashboardQueueFilters;
 };
 
+export type CaseListFilters = {
+  search?: string;
+  main_status?: string;
+  sub_status?: string;
+  owner_role?: string;
+  ward_unit?: string;
+  attending_physician?: string;
+  admitted_from?: string;
+  admitted_to?: string;
+  discharged_from?: string;
+  discharged_to?: string;
+  transmitted_from?: string;
+  transmitted_to?: string;
+};
+
 export type CaseCreatePayload = {
   patient_id: string;
   case_number: string;
@@ -420,11 +435,12 @@ type ReroutePayload = {
 
 export async function getDashboardData(
   token: string,
-  filters: DashboardQueueFilterSet = {},
+  filters: DashboardQueueFilterSet & { caseList?: CaseListFilters } = {},
 ) {
   const preparationFilters = filters.preparation ?? {};
   const transmittalFilters = filters.transmittal ?? {};
   const monitoringFilters = filters.monitoring ?? {};
+  const caseListFilters = filters.caseList ?? {};
 
   const [
     summary,
@@ -457,7 +473,23 @@ export async function getDashboardData(
       order: monitoringFilters.order ?? "desc",
       limit: monitoringFilters.limit ?? 8,
     }),
-    requestJson<CaseListResponse>("/cases", { token }),
+    requestJson<CaseListResponse>("/cases", {
+      token,
+      query: {
+        search: caseListFilters.search,
+        main_status: caseListFilters.main_status,
+        sub_status: caseListFilters.sub_status,
+        owner_role: caseListFilters.owner_role,
+        ward_unit: caseListFilters.ward_unit,
+        attending_physician: caseListFilters.attending_physician,
+        admitted_from: caseListFilters.admitted_from,
+        admitted_to: caseListFilters.admitted_to,
+        discharged_from: caseListFilters.discharged_from,
+        discharged_to: caseListFilters.discharged_to,
+        transmitted_from: caseListFilters.transmitted_from,
+        transmitted_to: caseListFilters.transmitted_to,
+      },
+    }),
     requestJson<ManagementAging>("/cases/management/aging", { token }),
     requestJson<ManagementSummary>("/cases/management/summary", { token }),
   ]);
