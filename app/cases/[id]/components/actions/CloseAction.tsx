@@ -10,7 +10,7 @@ export function CloseAction({ caseId, detail, user }: ActionProps) {
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
       <h3>Close Case</h3>
-      <p>PAID / COLLECTED to CLOSED (MONITORING only)</p>
+      <p>Mark this case as fully closed after payment has been collected</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
@@ -21,7 +21,7 @@ export function CloseAction({ caseId, detail, user }: ActionProps) {
         <input name="remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Mark CLOSED
+        Close Case
       </button>
       {!canRun && (
         <p className="action-hint">

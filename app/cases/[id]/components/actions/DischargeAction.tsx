@@ -9,8 +9,8 @@ export function DischargeAction({ caseId, detail, user }: ActionProps) {
       action={dischargeCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Discharge Case</h3>
-      <p>IN-HOUSE to DISCHARGED (WARD only)</p>
+      <h3>Discharge Patient</h3>
+      <p>Record the patient&apos;s discharge to begin the claims process</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Discharge Date
@@ -26,7 +26,7 @@ export function DischargeAction({ caseId, detail, user }: ActionProps) {
         <input name="discharge_remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Mark DISCHARGED
+        Confirm Discharge
       </button>
       {!canRun && (
         <p className="action-hint">

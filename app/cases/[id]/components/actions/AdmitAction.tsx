@@ -9,8 +9,8 @@ export function AdmitAction({ caseId, detail, user }: ActionProps) {
       action={admitCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Admit Case</h3>
-      <p>REGISTERED to IN-HOUSE (WARD only)</p>
+      <h3>Admit Patient</h3>
+      <p>Record this patient&apos;s admission to the ward</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
@@ -21,7 +21,7 @@ export function AdmitAction({ caseId, detail, user }: ActionProps) {
         <input name="remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Move to IN-HOUSE
+        Confirm Admission
       </button>
       {!canRun && (
         <p className="action-hint">

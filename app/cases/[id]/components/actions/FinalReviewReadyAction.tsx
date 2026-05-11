@@ -9,8 +9,8 @@ export function FinalReviewReadyAction({ caseId, detail, user }: ActionProps) {
       action={finalReviewReadyCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Ready For Transmittal</h3>
-      <p>FOR FINAL REVIEW to READY FOR TRANSMITTAL (CLAIMS_SUPERVISOR only)</p>
+      <h3>Approve for Transmittal</h3>
+      <p>Approve this case and mark it ready for submission to PhilHealth</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
@@ -25,7 +25,7 @@ export function FinalReviewReadyAction({ caseId, detail, user }: ActionProps) {
         <input name="remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Mark READY FOR TRANSMITTAL
+        Approve for Transmittal
       </button>
       {!canRun && (
         <p className="action-hint">

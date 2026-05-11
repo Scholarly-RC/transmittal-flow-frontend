@@ -9,8 +9,8 @@ export function PbefCompleteAction({ caseId, detail, user }: ActionProps) {
       action={pbefCompleteCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Complete PBEF</h3>
-      <p>PBEF IN PROGRESS to PBEF DONE (CLAIMS only)</p>
+      <h3>Submit Completed PBEF</h3>
+      <p>Mark the PBEF as completed and submit it for supervisor review</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
@@ -21,7 +21,7 @@ export function PbefCompleteAction({ caseId, detail, user }: ActionProps) {
         <input name="remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Mark PBEF DONE
+        Submit PBEF
       </button>
       {!canRun && (
         <p className="action-hint">

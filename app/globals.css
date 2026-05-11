@@ -254,6 +254,62 @@
   line-height: 1.45;
 }
 
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.74);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.hero-cta:hover {
+  background: rgba(88, 115, 79, 0.1);
+  border-color: rgba(88, 115, 79, 0.4);
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 560px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.74);
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--foreground);
+}
+.search-input:focus {
+  outline: none;
+  border-color: rgba(88, 115, 79, 0.5);
+}
+
+.search-submit {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.74);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--foreground);
+}
+.search-submit:hover {
+  background: rgba(88, 115, 79, 0.1);
+  border-color: rgba(88, 115, 79, 0.4);
+}
+
 .hero-side {
   display: flex;
   flex-direction: column;
@@ -552,6 +608,43 @@
 .detail-card h2 {
   margin: 0.2rem 0 0;
   font-size: 1.35rem;
+}
+
+.tf-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.tf-btn {
+  height: 2.35rem;
+  padding: 0 1rem;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tf-btn-primary {
+  border: 1px solid rgba(88, 115, 79, 0.36);
+  background: linear-gradient(135deg, #4f6b46, #6b885f);
+  color: #fff;
+}
+
+.tf-btn-secondary {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--foreground);
+}
+
+.tf-btn-sm {
+  height: 1.9rem;
+  padding: 0 0.7rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
 }
 
 .queue-grid,

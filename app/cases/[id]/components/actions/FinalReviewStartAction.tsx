@@ -9,8 +9,8 @@ export function FinalReviewStartAction({ caseId, detail, user }: ActionProps) {
       action={finalReviewStartCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Start Final Review</h3>
-      <p>SCANNED to FOR FINAL REVIEW (CLAIMS_SUPERVISOR only)</p>
+      <h3>Begin Final Review</h3>
+      <p>Start the final pre-transmittal review of scanned documents</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date

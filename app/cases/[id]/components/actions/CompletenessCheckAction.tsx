@@ -11,8 +11,8 @@ export function CompletenessCheckAction({ caseId, detail, user }: ActionProps) {
       id="action-completeness-check"
       className={`action-card action-card-double${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Completeness Check</h3>
-      <p>Mark case COMPLETE or DEFICIENT (CLAIMS_SUPERVISOR only)</p>
+      <h3>Review Document Completeness</h3>
+      <p>Verify all required documents are present and mark the outcome</p>
 
       <form action={completenessMarkCompleteCaseAction}>
         <input type="hidden" name="case_id" value={caseId} />
@@ -25,7 +25,7 @@ export function CompletenessCheckAction({ caseId, detail, user }: ActionProps) {
           <input name="remarks" />
         </label>
         <button type="submit" disabled={!canRun}>
-          Mark COMPLETE
+          Approve — Documents Complete
         </button>
       </form>
 
@@ -40,7 +40,7 @@ export function CompletenessCheckAction({ caseId, detail, user }: ActionProps) {
           <input name="deficiency_remarks" required />
         </label>
         <button type="submit" disabled={!canRun}>
-          Mark DEFICIENT
+          Flag as Deficient
         </button>
       </form>
 

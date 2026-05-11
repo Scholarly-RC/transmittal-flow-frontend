@@ -13,17 +13,17 @@ export function RerouteAction({ caseId, detail, user }: ActionProps) {
       id="action-reroute"
       className={`action-card action-card-double${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Reroute Case</h3>
-      <p>RETURNED/DEFICIENT back to preparation stage (CLAIMS/SUPERVISOR/MONITORING)</p>
+      <h3>Return for Correction</h3>
+      <p>Send this deficient or returned case back to the preparation team</p>
       <form action={rerouteCaseAction}>
         <input type="hidden" name="case_id" value={caseId} />
         <label>
           Target Stage
           <select name="target_sub_status" defaultValue="FOR SCANNING">
-            <option value="PBEF IN PROGRESS">PBEF IN PROGRESS</option>
-            <option value="FOR COMPLETENESS CHECK">FOR COMPLETENESS CHECK</option>
-            <option value="FOR SCANNING">FOR SCANNING</option>
-            <option value="FOR FINAL REVIEW">FOR FINAL REVIEW</option>
+            <option value="PBEF IN PROGRESS">PBEF Preparation</option>
+            <option value="FOR COMPLETENESS CHECK">Completeness Review</option>
+            <option value="FOR SCANNING">Scanning</option>
+            <option value="FOR FINAL REVIEW">Final Review</option>
           </select>
         </label>
         <label>
@@ -40,7 +40,7 @@ export function RerouteAction({ caseId, detail, user }: ActionProps) {
           <input name="reroute_reason" required />
         </label>
         <button type="submit" disabled={!canRun}>
-          Reroute To Preparation
+          Return for Correction
         </button>
       </form>
       {!canRun && (

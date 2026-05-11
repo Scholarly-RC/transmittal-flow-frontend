@@ -739,6 +739,13 @@ export async function closeCase(
   });
 }
 
+export async function searchCases(token: string, search: string) {
+  return requestJson<CaseListResponse>("/cases", {
+    token,
+    query: { search, limit: 30 },
+  });
+}
+
 export async function getManagementAging(token: string) {
   return requestJson<ManagementAging>("/cases/management/aging", { token });
 }

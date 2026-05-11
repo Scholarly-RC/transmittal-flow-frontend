@@ -1,11 +1,11 @@
 import { Clock3 } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, getCurrentUser, getQueue, type QueueItem } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
+import { SidebarNav, type ActivePage } from "@/app/components/SidebarNav";
 
 type QueueSlug = "preparation" | "transmittal" | "monitoring";
 type QueueQueryParams = Record<string, string | string[] | undefined>;
@@ -78,75 +78,31 @@ export default async function QueuePage({
   const queueMeta = QUEUE_META[queueSlug];
   const query = await searchParams;
 
-  const filters = {
-    search: firstValue(query.q)?.trim() || undefined,
-    owner: firstValue(query.owner)?.trim() || undefined,
-    sort:
-      firstValue(query.sort) === "last_updated_at"
-        ? "last_updated_at"
-        : ("days_in_stage" as const),
-    order:
-      firstValue(query.order) === "asc" ? ("asc" as const) : ("desc" as const),
-    limit: normalizeLimit(firstValue(query.limit)),
-  };
-
   try {
     const currentUser = await getCurrentUser(token);
+
+    const explicitOwner = firstValue(query.owner)?.trim();
+    const defaultOwner = !explicitOwner && currentUser.role !== "MANAGEMENT"
+      ? currentUser.role
+      : undefined;
+
+    const filters = {
+      search: firstValue(query.q)?.trim() || undefined,
+      owner: explicitOwner || defaultOwner,
+      sort:
+        firstValue(query.sort) === "last_updated_at"
+          ? "last_updated_at"
+          : ("days_in_stage" as const),
+      order:
+        firstValue(query.order) === "asc" ? ("asc" as const) : ("desc" as const),
+      limit: normalizeLimit(firstValue(query.limit)),
+    };
+
     const queueData = await getQueue(queueSlug, token, filters);
 
     return (
       <div className="dashboard-layout">
-        <aside className="dashboard-sidebar reveal-up">
-          <div className="sidebar-block">
-            <p className="eyebrow">Transmittal Flow</p>
-            <h2>Navigation</h2>
-            <p className="meta-copy">
-              Signed in as{" "}
-              <strong>{currentUser.name || currentUser.username}</strong>
-            </p>
-          </div>
-          <nav className="sidebar-nav" aria-label="Main navigation">
-            <Link href="/" className="sidebar-link">
-              Dashboard
-            </Link>
-            <Link href="/cases/new" className="sidebar-link">
-              Create Case
-            </Link>
-            <Link
-              href="/queues/preparation"
-              className="sidebar-link sidebar-link-active"
-            >
-              Queues
-            </Link>
-            <div className="sidebar-submenu">
-              <Link
-                href="/queues/preparation"
-                className={`sidebar-sublink ${queueSlug === "preparation" ? "sidebar-sublink-active" : ""}`}
-              >
-                Preparation
-              </Link>
-              <Link
-                href="/queues/transmittal"
-                className={`sidebar-sublink ${queueSlug === "transmittal" ? "sidebar-sublink-active" : ""}`}
-              >
-                Transmittal
-              </Link>
-              <Link
-                href="/queues/monitoring"
-                className={`sidebar-sublink ${queueSlug === "monitoring" ? "sidebar-sublink-active" : ""}`}
-              >
-                Monitoring
-              </Link>
-            </div>
-          </nav>
-          <div className="sidebar-block sidebar-block-bottom">
-            <form action={logoutAction}>
-              <button type="submit" className="logout-button">
-                Sign out
-              </button>
-            </form>
-          </div>
-        </aside>
+        <SidebarNav user={currentUser} activePage={`queues-${queueSlug}` as ActivePage} />
 
         <main className="dashboard-shell dashboard-content">
           <section className="section-block">

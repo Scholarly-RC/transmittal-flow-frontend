@@ -9,8 +9,8 @@ export function ScanningStartAction({ caseId, detail, user }: ActionProps) {
       action={scanningStartCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Start Scanning</h3>
-      <p>COMPLETE to FOR SCANNING (CLAIMS only)</p>
+      <h3>Send to Scanning</h3>
+      <p>Forward the completed documents for scanning</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
@@ -21,7 +21,7 @@ export function ScanningStartAction({ caseId, detail, user }: ActionProps) {
         <input name="remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Start Scanning
+        Send for Scanning
       </button>
       {!canRun && (
         <p className="action-hint">

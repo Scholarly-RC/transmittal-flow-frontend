@@ -9,8 +9,8 @@ export function PbefStartAction({ caseId, detail, user }: ActionProps) {
       action={pbefStartCaseAction}
       className={`action-card${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Start PBEF</h3>
-      <p>DISCHARGED to PBEF IN PROGRESS (CLAIMS only)</p>
+      <h3>Begin PBEF Preparation</h3>
+      <p>Start preparing the PhilHealth Benefit Eligibility Form for this case</p>
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
@@ -21,7 +21,7 @@ export function PbefStartAction({ caseId, detail, user }: ActionProps) {
         <input name="remarks" />
       </label>
       <button type="submit" disabled={!canRun}>
-        Start PBEF
+        Begin Preparation
       </button>
       {!canRun && (
         <p className="action-hint">

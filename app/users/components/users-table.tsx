@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { updateUserAction } from "@/app/actions/users";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -8,7 +9,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { updateUserAction } from "@/app/actions/users";
 import type { AuthUser } from "@/lib/api";
 
 const ROLES = [
@@ -93,17 +93,9 @@ export function UsersTable({
                 </td>
                 <td>
                   <button
+                    type="button"
                     onClick={() => setEditTarget(user)}
-                    style={{
-                      height: "1.9rem",
-                      padding: "0 0.7rem",
-                      border: "1px solid var(--line)",
-                      borderRadius: "8px",
-                      background: "rgba(255,255,255,0.8)",
-                      font: "inherit",
-                      fontSize: "0.8rem",
-                      cursor: "pointer",
-                    }}
+                    className="tf-btn tf-btn-secondary tf-btn-sm"
                   >
                     Edit
                   </button>
@@ -131,8 +123,18 @@ export function UsersTable({
             >
               <input type="hidden" name="user_id" value={editTarget.id} />
 
-              <label className="action-card" style={{ background: "none", border: "none", padding: 0 }}>
-                <span style={{ color: "var(--muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>
+              <label
+                className="action-card"
+                style={{ background: "none", border: "none", padding: 0 }}
+              >
+                <span
+                  style={{
+                    color: "var(--muted)",
+                    fontSize: "0.74rem",
+                    fontFamily: "var(--font-mono)",
+                    textTransform: "uppercase",
+                  }}
+                >
                   Name
                 </span>
                 <input
@@ -151,7 +153,14 @@ export function UsersTable({
               </label>
 
               <label style={{ display: "grid", gap: "0.26rem" }}>
-                <span style={{ color: "var(--muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>
+                <span
+                  style={{
+                    color: "var(--muted)",
+                    fontSize: "0.74rem",
+                    fontFamily: "var(--font-mono)",
+                    textTransform: "uppercase",
+                  }}
+                >
                   Role
                 </span>
                 <select
@@ -179,7 +188,14 @@ export function UsersTable({
               </label>
 
               <label style={{ display: "grid", gap: "0.26rem" }}>
-                <span style={{ color: "var(--muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", textTransform: "uppercase" }}>
+                <span
+                  style={{
+                    color: "var(--muted)",
+                    fontSize: "0.74rem",
+                    fontFamily: "var(--font-mono)",
+                    textTransform: "uppercase",
+                  }}
+                >
                   Status
                 </span>
                 <select
@@ -199,43 +215,19 @@ export function UsersTable({
                   <option value="false">Inactive</option>
                 </select>
                 {editTarget.id === currentUserId && (
-                  <p className="action-hint">Cannot deactivate your own account.</p>
+                  <p className="action-hint">
+                    Cannot deactivate your own account.
+                  </p>
                 )}
               </label>
 
-              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.3rem", justifyContent: "flex-end" }}>
+              <div className="tf-btn-row" style={{ marginTop: "0.3rem" }}>
                 <AlertDialogCancel asChild>
-                  <button
-                    type="button"
-                    style={{
-                      height: "2.35rem",
-                      padding: "0 1rem",
-                      border: "1px solid var(--line)",
-                      borderRadius: "9px",
-                      background: "rgba(255,255,255,0.85)",
-                      font: "inherit",
-                      fontSize: "0.86rem",
-                      cursor: "pointer",
-                    }}
-                  >
+                  <button type="button" className="tf-btn tf-btn-secondary">
                     Cancel
                   </button>
                 </AlertDialogCancel>
-                <button
-                  type="submit"
-                  style={{
-                    height: "2.35rem",
-                    padding: "0 1.1rem",
-                    border: "1px solid rgba(88,115,79,0.36)",
-                    borderRadius: "9px",
-                    background: "linear-gradient(135deg,#4f6b46,#6b885f)",
-                    color: "#fff",
-                    font: "inherit",
-                    fontWeight: 600,
-                    fontSize: "0.86rem",
-                    cursor: "pointer",
-                  }}
-                >
+                <button type="submit" className="tf-btn tf-btn-primary">
                   Save Changes
                 </button>
               </div>

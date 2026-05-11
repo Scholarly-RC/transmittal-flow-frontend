@@ -46,8 +46,8 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
       id="action-transmit"
       className={`action-card action-card-double${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Transmit Case</h3>
-      <p>READY FOR TRANSMITTAL to TRANSMITTED (LIAISON or CLAIMS)</p>
+      <h3>Record Transmittal</h3>
+      <p>Record the submission of this case to PhilHealth</p>
       <form action={transmitCaseAction}>
         <input type="hidden" name="case_id" value={caseId} />
         <label>
@@ -128,7 +128,7 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
           type="submit"
           disabled={!canRun || uploadState === "uploading"}
         >
-          Mark TRANSMITTED
+          Record Transmittal
         </button>
       </form>
       {!canRun && (

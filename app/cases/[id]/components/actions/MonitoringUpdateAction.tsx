@@ -8,20 +8,18 @@ export function MonitoringUpdateAction({ caseId, detail, user }: ActionProps) {
       id="action-monitoring-update"
       className={`action-card action-card-double${canRun ? "" : " is-unavailable"}`}
     >
-      <h3>Monitoring Update</h3>
-      <p>TRANSMITTED/FOR MONITORING updates (MONITORING only)</p>
+      <h3>Update PhilHealth Status</h3>
+      <p>Record the current processing status received from PhilHealth</p>
       <form action={monitoringUpdateCaseAction}>
         <input type="hidden" name="case_id" value={caseId} />
         <label>
           Monitoring Status
           <select name="monitoring_status" defaultValue="RECEIVED BY PHIC">
-            <option value="RECEIVED BY PHIC">RECEIVED BY PHIC</option>
-            <option value="IN PROCESS">IN PROCESS</option>
-            <option value="RETURNED / WITH DEFICIENCY">
-              RETURNED / WITH DEFICIENCY
-            </option>
-            <option value="APPROVED">APPROVED</option>
-            <option value="PAID / COLLECTED">PAID / COLLECTED</option>
+            <option value="RECEIVED BY PHIC">Received by PhilHealth</option>
+            <option value="IN PROCESS">In Process</option>
+            <option value="RETURNED / WITH DEFICIENCY">Returned — With Deficiency</option>
+            <option value="APPROVED">Approved</option>
+            <option value="PAID / COLLECTED">Paid / Collected</option>
           </select>
         </label>
         <label>
@@ -42,7 +40,7 @@ export function MonitoringUpdateAction({ caseId, detail, user }: ActionProps) {
           <input name="payment_reference" />
         </label>
         <button type="submit" disabled={!canRun}>
-          Apply Monitoring Update
+          Save Status Update
         </button>
       </form>
       {!canRun && (

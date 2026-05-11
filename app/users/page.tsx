@@ -1,24 +1,12 @@
 import { AlertCircle } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { logoutAction } from "@/app/actions/auth";
-import { createUserAction } from "@/app/actions/users";
+import { SidebarNav } from "@/app/components/SidebarNav";
+import { QueryParamToast } from "@/components/query-param-toast";
 import { ApiError, getCurrentUser, getUsers } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
-import { QueryParamToast } from "@/components/query-param-toast";
+import { CreateUserModal } from "./components/create-user-modal";
 import { UsersTable } from "./components/users-table";
-
-const ROLES = [
-  "REGISTRATION",
-  "WARD",
-  "BILLING",
-  "CLAIMS",
-  "CLAIMS_SUPERVISOR",
-  "LIAISON",
-  "MONITORING",
-  "MANAGEMENT",
-];
 
 export default async function UsersPage() {
   const token = await getAccessToken();
@@ -50,51 +38,7 @@ export default async function UsersPage() {
           />
         </Suspense>
 
-        <aside className="dashboard-sidebar reveal-up">
-          <div className="sidebar-block">
-            <p className="eyebrow">Transmittal Flow</p>
-            <h2>Navigation</h2>
-            <p className="meta-copy">
-              Signed in as{" "}
-              <strong>{currentUser.name || currentUser.username}</strong>
-            </p>
-          </div>
-          <nav className="sidebar-nav" aria-label="Main navigation">
-            <Link href="/" className="sidebar-link">
-              Dashboard
-            </Link>
-            <Link href="/cases/new" className="sidebar-link">
-              Create Case
-            </Link>
-            <Link href="/queues/preparation" className="sidebar-link">
-              Queues
-            </Link>
-            <div className="sidebar-submenu">
-              <Link href="/queues/preparation" className="sidebar-sublink">
-                Preparation
-              </Link>
-              <Link href="/queues/transmittal" className="sidebar-sublink">
-                Transmittal
-              </Link>
-              <Link href="/queues/monitoring" className="sidebar-sublink">
-                Monitoring
-              </Link>
-            </div>
-            <Link href="/management" className="sidebar-link">
-              Management
-            </Link>
-            <Link href="/users" className="sidebar-link sidebar-link-active">
-              Users
-            </Link>
-          </nav>
-          <div className="sidebar-block sidebar-block-bottom">
-            <form action={logoutAction}>
-              <button type="submit" className="logout-button">
-                Sign out
-              </button>
-            </form>
-          </div>
-        </aside>
+        <SidebarNav user={currentUser} activePage="users" />
 
         <main className="dashboard-shell dashboard-content">
           <section className="hero-panel dashboard-hero">
@@ -111,59 +55,12 @@ export default async function UsersPage() {
           </section>
 
           <section className="section-block">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">New Account</p>
-                <h2>Create user</h2>
-              </div>
+            <div
+              className="section-head"
+              style={{ justifyContent: "flex-end" }}
+            >
+              <CreateUserModal />
             </div>
-
-            <form action={createUserAction} className="action-card">
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                  gap: "0.55rem",
-                }}
-              >
-                <label>
-                  Name
-                  <input name="name" placeholder="Full name (optional)" />
-                </label>
-                <label>
-                  Username
-                  <input
-                    name="username"
-                    required
-                    minLength={3}
-                    placeholder="e.g. jdelacruz"
-                  />
-                </label>
-                <label>
-                  Password
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    minLength={8}
-                    placeholder="Min 8 characters"
-                  />
-                </label>
-                <label>
-                  Role
-                  <select name="role" required>
-                    {ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <button type="submit" style={{ marginTop: "0.25rem" }}>
-                Create User
-              </button>
-            </form>
           </section>
 
           <section className="section-block">

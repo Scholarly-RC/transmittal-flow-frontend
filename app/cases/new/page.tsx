@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logoutAction } from "@/app/actions/auth";
 import { createCaseAction } from "@/app/actions/cases";
 import { ApiError, getCurrentUser } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
+import { SidebarNav } from "@/app/components/SidebarNav";
 
 function copyFromQuery(value: string | undefined, fallback: string) {
   if (!value) return fallback;
@@ -30,50 +29,17 @@ export default async function NewCasePage({
     throw error;
   }
 
+  const CREATE_CASE_ROLES = ["REGISTRATION", "BILLING", "MANAGEMENT"];
+  if (!CREATE_CASE_ROLES.includes(currentUser.role)) {
+    redirect("/?error=Your+role+cannot+create+cases.");
+  }
+
   const params = await searchParams;
   const errorMessage = copyFromQuery(params.error, "");
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar reveal-up">
-        <div className="sidebar-block">
-          <p className="eyebrow">Transmittal Flow</p>
-          <h2>Navigation</h2>
-          <p className="meta-copy">
-            Signed in as{" "}
-            <strong>{currentUser.name || currentUser.username}</strong>
-          </p>
-        </div>
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          <Link href="/" className="sidebar-link">
-            Dashboard
-          </Link>
-          <Link href="/cases/new" className="sidebar-link sidebar-link-active">
-            Create Case
-          </Link>
-          <Link href="/queues/preparation" className="sidebar-link">
-            Queues
-          </Link>
-          <div className="sidebar-submenu">
-            <Link href="/queues/preparation" className="sidebar-sublink">
-              Preparation
-            </Link>
-            <Link href="/queues/transmittal" className="sidebar-sublink">
-              Transmittal
-            </Link>
-            <Link href="/queues/monitoring" className="sidebar-sublink">
-              Monitoring
-            </Link>
-          </div>
-        </nav>
-        <div className="sidebar-block sidebar-block-bottom">
-          <form action={logoutAction}>
-            <button type="submit" className="logout-button">
-              Sign out
-            </button>
-          </form>
-        </div>
-      </aside>
+      <SidebarNav user={currentUser} activePage="new-case" />
 
       <main className="dashboard-shell dashboard-content">
         <section className="detail-card create-case-card">
