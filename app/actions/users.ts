@@ -1,0 +1,69 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { ApiError, registerUser, updateUser } from "@/lib/api";
+import { getAccessToken } from "@/lib/session";
+
+function withMessage(
+  path: string,
+  key: "error" | "notice",
+  message: string,
+) {
+  return `${path}?${key}=${encodeURIComponent(message)}`;
+}
+
+async function requireToken() {
+  const token = await getAccessToken();
+  if (!token) redirect("/login");
+  return token;
+}
+
+export async function createUserAction(formData: FormData) {
+  const token = await requireToken();
+  const username = String(formData.get("username") ?? "").trim();
+  const password = String(formData.get("password") ?? "").trim();
+  const role = String(formData.get("role") ?? "").trim();
+  const nameRaw = String(formData.get("name") ?? "").trim();
+  const name = nameRaw || undefined;
+
+  if (!username || !password || !role) {
+    redirect(
+      withMessage("/users", "error", "Username, password, and role are required."),
+    );
+  }
+
+  try {
+    await registerUser(token, { username, password, role, name });
+    redirect(withMessage("/users", "notice", `User "${username}" created.`));
+  } catch (error) {
+    if (error instanceof ApiError) {
+      redirect(withMessage("/users", "error", error.message));
+    }
+    redirect(withMessage("/users", "error", "Failed to create user."));
+  }
+}
+
+export async function updateUserAction(formData: FormData) {
+  const token = await requireToken();
+  const userId = String(formData.get("user_id") ?? "").trim();
+  const role = String(formData.get("role") ?? "").trim() || undefined;
+  const nameRaw = String(formData.get("name") ?? "").trim();
+  const name = nameRaw || null;
+  const isActiveRaw = formData.get("is_active");
+  const is_active =
+    isActiveRaw !== null ? isActiveRaw === "true" : undefined;
+
+  if (!userId) {
+    redirect(withMessage("/users", "error", "Invalid user ID."));
+  }
+
+  try {
+    await updateUser(token, userId, { role, name, is_active });
+    redirect(withMessage("/users", "notice", "User updated."));
+  } catch (error) {
+    if (error instanceof ApiError) {
+      redirect(withMessage("/users", "error", error.message));
+    }
+    redirect(withMessage("/users", "error", "Failed to update user."));
+  }
+}

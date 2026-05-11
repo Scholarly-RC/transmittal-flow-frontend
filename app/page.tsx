@@ -1,9 +1,11 @@
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { logoutAction } from "@/app/actions/auth";
 import { ApiError, getCurrentUser, getDashboardData } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
+import { QueryParamToast } from "@/components/query-param-toast";
 
 export default async function Home() {
   const token = await getAccessToken();
@@ -27,6 +29,21 @@ export default async function Home() {
 
     return (
       <div className="dashboard-layout">
+        <Suspense>
+          <QueryParamToast
+            queryKey="error"
+            title="Error"
+            fallbackMessage="An error occurred."
+            kind="error"
+          />
+          <QueryParamToast
+            queryKey="notice"
+            title="Success"
+            fallbackMessage="Action completed."
+            kind="success"
+          />
+        </Suspense>
+
         <aside className="dashboard-sidebar reveal-up">
           <div className="sidebar-block">
             <p className="eyebrow">Transmittal Flow</p>
@@ -57,6 +74,16 @@ export default async function Home() {
                 Monitoring
               </Link>
             </div>
+            {currentUser.role === "MANAGEMENT" && (
+              <>
+                <Link href="/management" className="sidebar-link">
+                  Management
+                </Link>
+                <Link href="/users" className="sidebar-link">
+                  Users
+                </Link>
+              </>
+            )}
           </nav>
           <div className="sidebar-block sidebar-block-bottom">
             <form action={logoutAction}>

@@ -1,0 +1,33 @@
+import { finalReviewStartCaseAction } from "@/app/actions/cases";
+import { blockedReason, canFinalReviewStart, todayDateString, type ActionProps } from "../../lib";
+
+export function FinalReviewStartAction({ caseId, detail, user }: ActionProps) {
+  const canRun = canFinalReviewStart(detail, user);
+  return (
+    <form
+      id="action-final-review-start"
+      action={finalReviewStartCaseAction}
+      className={`action-card${canRun ? "" : " is-unavailable"}`}
+    >
+      <h3>Start Final Review</h3>
+      <p>SCANNED to FOR FINAL REVIEW (CLAIMS_SUPERVISOR only)</p>
+      <input type="hidden" name="case_id" value={caseId} />
+      <label>
+        Action Date
+        <input type="date" name="action_date" defaultValue={todayDateString()} />
+      </label>
+      <label>
+        Remarks
+        <input name="remarks" />
+      </label>
+      <button type="submit" disabled={!canRun}>
+        Start Final Review
+      </button>
+      {!canRun && (
+        <p className="action-hint">
+          {blockedReason(canRun, "CLAIMS_SUPERVISOR", user.role, "SCANNED")}
+        </p>
+      )}
+    </form>
+  );
+}

@@ -1,0 +1,38 @@
+import { dischargeCaseAction } from "@/app/actions/cases";
+import { blockedReason, canDischarge, todayDateString, type ActionProps } from "../../lib";
+
+export function DischargeAction({ caseId, detail, user }: ActionProps) {
+  const canRun = canDischarge(detail, user);
+  return (
+    <form
+      id="action-discharge"
+      action={dischargeCaseAction}
+      className={`action-card${canRun ? "" : " is-unavailable"}`}
+    >
+      <h3>Discharge Case</h3>
+      <p>IN-HOUSE to DISCHARGED (WARD only)</p>
+      <input type="hidden" name="case_id" value={caseId} />
+      <label>
+        Discharge Date
+        <input
+          type="date"
+          name="discharge_date"
+          defaultValue={todayDateString()}
+          required
+        />
+      </label>
+      <label>
+        Discharge Remarks
+        <input name="discharge_remarks" />
+      </label>
+      <button type="submit" disabled={!canRun}>
+        Mark DISCHARGED
+      </button>
+      {!canRun && (
+        <p className="action-hint">
+          {blockedReason(canRun, "WARD", user.role, "IN-HOUSE")}
+        </p>
+      )}
+    </form>
+  );
+}

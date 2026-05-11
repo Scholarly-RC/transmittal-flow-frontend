@@ -790,17 +790,25 @@
 .detail-status-card {
   padding: 1.1rem;
   align-self: start;
+  display: grid;
+  gap: 0.35rem;
 }
 
 .detail-status-card span {
+  display: block;
   color: var(--muted);
   font-family: var(--font-mono);
   text-transform: uppercase;
   font-size: 0.76rem;
 }
 
+.detail-status-card strong {
+  display: block;
+  line-height: 1.2;
+}
+
 .detail-status-card p {
-  margin: 0.65rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--ink-soft);
 }
 
@@ -1034,6 +1042,29 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+}
+
+.action-visibility-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.action-visibility-toggle input {
+  accent-color: #406438;
+}
+
+.workflow-actions-shell .action-card.is-unavailable {
+  display: none;
+}
+
+.workflow-actions-shell:has(#show-unavailable-actions:checked)
+  .action-card.is-unavailable {
+  display: grid;
 }
 
 .action-card {

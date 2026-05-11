@@ -108,6 +108,17 @@ export type HistoryEntry = {
   created_at: string;
 };
 
+export type CaseDocument = {
+  id: string;
+  case_id: string;
+  document_type: string;
+  original_filename: string;
+  mime_type: string;
+  file_size_bytes: number;
+  uploaded_by_id: string | null;
+  created_at: string;
+};
+
 export type Transmittal = {
   id: number;
   date_transmitted: string;
@@ -117,6 +128,7 @@ export type Transmittal = {
   acknowledgement_details: string | null;
   proof_of_transmittal: string;
   transmitted_by: string;
+  document_id: string | null;
   created_at: string;
 };
 
@@ -304,6 +316,26 @@ async function requestJson<T>(
   return payload as T;
 }
 
+export type AuthUserListResponse = {
+  items: AuthUser[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type RegisterUserPayload = {
+  username: string;
+  password: string;
+  role: string;
+  name?: string;
+};
+
+export type UpdateUserPayload = {
+  role?: string;
+  is_active?: boolean;
+  name?: string | null;
+};
+
 export async function loginWithPassword(username: string, password: string) {
   return requestJson<AuthTokenResponse>("/auth/login", {
     method: "POST",
@@ -404,9 +436,10 @@ type TransmitCasePayload = {
   philhealth_branch: string;
   reference_number: string;
   acknowledgement_details?: string;
-  proof_of_transmittal: string;
+  proof_of_transmittal?: string;
   transmitted_by: string;
   remarks?: string;
+  document_id?: string;
 };
 
 type MonitoringStatusPayload =
@@ -701,6 +734,47 @@ export async function closeCase(
 ) {
   return requestJson<CaseListItem>(`/cases/${caseId}/close`, {
     method: "POST",
+    token,
+    body: payload,
+  });
+}
+
+export async function getManagementAging(token: string) {
+  return requestJson<ManagementAging>("/cases/management/aging", { token });
+}
+
+export async function getManagementSummary(token: string) {
+  return requestJson<ManagementSummary>("/cases/management/summary", { token });
+}
+
+export async function getUsers(
+  token: string,
+  params: { limit?: number; offset?: number } = {},
+) {
+  return requestJson<AuthUserListResponse>("/auth/users", {
+    token,
+    query: { limit: params.limit ?? 200, offset: params.offset ?? 0 },
+  });
+}
+
+export async function registerUser(
+  token: string,
+  payload: RegisterUserPayload,
+) {
+  return requestJson<AuthUser>("/auth/register", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}
+
+export async function updateUser(
+  token: string,
+  userId: string,
+  payload: UpdateUserPayload,
+) {
+  return requestJson<AuthUser>(`/auth/users/${userId}`, {
+    method: "PATCH",
     token,
     body: payload,
   });

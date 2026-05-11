@@ -337,23 +337,23 @@ export async function transmitCaseAction(formData: FormData) {
   const mode = String(formData.get("mode_of_transmittal") ?? "").trim();
   const branch = String(formData.get("philhealth_branch") ?? "").trim();
   const reference = String(formData.get("reference_number") ?? "").trim();
-  const proof = String(formData.get("proof_of_transmittal") ?? "").trim();
+  const proof = nonEmpty(formData.get("proof_of_transmittal"));
+  const documentId = nonEmpty(formData.get("document_id"));
   const transmittedBy = String(formData.get("transmitted_by") ?? "").trim();
 
   if (!caseId) {
     redirect(withMessage("/", "error", "Missing case id."));
   }
-  if (
-    !dateTransmitted ||
-    !mode ||
-    !branch ||
-    !reference ||
-    !proof ||
-    !transmittedBy
-  ) {
+  if (!dateTransmitted || !mode || !branch || !reference || !transmittedBy) {
     redirectCaseError(
       caseId,
       "All required transmittal fields must be filled.",
+    );
+  }
+  if (!proof && !documentId) {
+    redirectCaseError(
+      caseId,
+      "A proof of transmittal file or reference text is required.",
     );
   }
 
@@ -369,6 +369,7 @@ export async function transmitCaseAction(formData: FormData) {
       proof_of_transmittal: proof,
       transmitted_by: transmittedBy,
       remarks: nonEmpty(formData.get("remarks")),
+      document_id: documentId,
     });
   } catch (error) {
     if (error instanceof ApiError) {

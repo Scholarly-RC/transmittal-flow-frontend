@@ -1,0 +1,33 @@
+import { closeCaseAction } from "@/app/actions/cases";
+import { blockedReason, canClose, todayDateString, type ActionProps } from "../../lib";
+
+export function CloseAction({ caseId, detail, user }: ActionProps) {
+  const canRun = canClose(detail, user);
+  return (
+    <form
+      id="action-close"
+      action={closeCaseAction}
+      className={`action-card${canRun ? "" : " is-unavailable"}`}
+    >
+      <h3>Close Case</h3>
+      <p>PAID / COLLECTED to CLOSED (MONITORING only)</p>
+      <input type="hidden" name="case_id" value={caseId} />
+      <label>
+        Action Date
+        <input type="date" name="action_date" defaultValue={todayDateString()} />
+      </label>
+      <label>
+        Remarks
+        <input name="remarks" />
+      </label>
+      <button type="submit" disabled={!canRun}>
+        Mark CLOSED
+      </button>
+      {!canRun && (
+        <p className="action-hint">
+          {blockedReason(canRun, "MONITORING", user.role, "PAID / COLLECTED")}
+        </p>
+      )}
+    </form>
+  );
+}
