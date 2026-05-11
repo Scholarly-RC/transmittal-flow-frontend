@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/actions/auth";
 import { ApiError, getCurrentUser } from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
 
 export default async function QueuesIndexPage() {
@@ -12,6 +13,9 @@ export default async function QueuesIndexPage() {
 
   try {
     const currentUser = await getCurrentUser(token);
+    if (currentUser.is_superadmin) {
+      redirect("/admin");
+    }
 
     return (
       <div className="dashboard-layout">
@@ -94,6 +98,9 @@ export default async function QueuesIndexPage() {
       </div>
     );
   } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/login?error=Session%20expired.%20Sign%20in%20again.");
     }

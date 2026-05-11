@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { apiBaseUrl } from "@/lib/api";
+import { apiBaseUrl, getCurrentUser } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
 
 async function requireToken() {
@@ -12,10 +12,21 @@ async function requireToken() {
   return token;
 }
 
+async function requireNonSuperadmin(path: string) {
+  const token = await requireToken();
+  const currentUser = await getCurrentUser(token);
+  if (currentUser.is_superadmin) {
+    redirect(
+      `${path}?error=${encodeURIComponent("Super admin cannot perform case operations.")}`,
+    );
+  }
+  return token;
+}
+
 export async function uploadDocumentAction(
   formData: FormData,
 ): Promise<{ id: string; original_filename: string }> {
-  const token = await requireToken();
+  const token = await requireNonSuperadmin("/admin/organizations");
   const file = formData.get("file") as File | null;
   const caseId = formData.get("case_id") as string;
   const documentType =
@@ -36,7 +47,8 @@ export async function uploadDocumentAction(
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
     throw new Error(
-      (err as { detail?: string }).detail ?? `Upload failed: ${response.status}`,
+      (err as { detail?: string }).detail ??
+        `Upload failed: ${response.status}`,
     );
   }
 

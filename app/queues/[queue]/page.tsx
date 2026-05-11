@@ -1,11 +1,12 @@
 import { Clock3 } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { type ActivePage, SidebarNav } from "@/app/components/SidebarNav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, getCurrentUser, getQueue, type QueueItem } from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
-import { SidebarNav, type ActivePage } from "@/app/components/SidebarNav";
 
 type QueueSlug = "preparation" | "transmittal" | "monitoring";
 type QueueQueryParams = Record<string, string | string[] | undefined>;
@@ -82,9 +83,10 @@ export default async function QueuePage({
     const currentUser = await getCurrentUser(token);
 
     const explicitOwner = firstValue(query.owner)?.trim();
-    const defaultOwner = !explicitOwner && currentUser.role !== "MANAGEMENT"
-      ? currentUser.role
-      : undefined;
+    const defaultOwner =
+      !explicitOwner && currentUser.role !== "MANAGEMENT"
+        ? currentUser.role
+        : undefined;
 
     const filters = {
       search: firstValue(query.q)?.trim() || undefined,
@@ -94,7 +96,9 @@ export default async function QueuePage({
           ? "last_updated_at"
           : ("days_in_stage" as const),
       order:
-        firstValue(query.order) === "asc" ? ("asc" as const) : ("desc" as const),
+        firstValue(query.order) === "asc"
+          ? ("asc" as const)
+          : ("desc" as const),
       limit: normalizeLimit(firstValue(query.limit)),
     };
 
@@ -102,7 +106,10 @@ export default async function QueuePage({
 
     return (
       <div className="dashboard-layout">
-        <SidebarNav user={currentUser} activePage={`queues-${queueSlug}` as ActivePage} />
+        <SidebarNav
+          user={currentUser}
+          activePage={`queues-${queueSlug}` as ActivePage}
+        />
 
         <main className="dashboard-shell dashboard-content">
           <section className="section-block">
@@ -235,6 +242,9 @@ export default async function QueuePage({
       </div>
     );
   } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/login?error=Session%20expired.%20Sign%20in%20again.");
     }

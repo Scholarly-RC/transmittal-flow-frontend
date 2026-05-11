@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ApiError, getCurrentUser, searchCases } from "@/lib/api";
-import { getAccessToken } from "@/lib/session";
 import { SidebarNav } from "@/app/components/SidebarNav";
+import { ApiError, getCurrentUser, searchCases } from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
+import { getAccessToken } from "@/lib/session";
 
 export default async function SearchPage({
   searchParams,
@@ -44,9 +45,10 @@ export default async function SearchPage({
                 defaultValue={query}
                 placeholder="Case number, patient name, or PIN…"
                 className="search-input"
-                autoFocus
               />
-              <button type="submit" className="search-submit">Search</button>
+              <button type="submit" className="search-submit">
+                Search
+              </button>
             </form>
 
             {results === null && (
@@ -83,7 +85,9 @@ export default async function SearchPage({
                         </span>
                       </div>
                       <strong>{c.patient_name}</strong>
-                      <p>{c.ward_unit} · {c.attending_physician}</p>
+                      <p>
+                        {c.ward_unit} · {c.attending_physician}
+                      </p>
                       <div className="queue-meta">
                         <span>{c.current_owner_role}</span>
                         <span>{c.main_status}</span>
@@ -98,6 +102,9 @@ export default async function SearchPage({
       </div>
     );
   } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/login?error=Session%20expired.%20Sign%20in%20again.");
     }

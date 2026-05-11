@@ -2,10 +2,16 @@ import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ApiError, getCurrentUser, getDashboardData, type CaseSummary } from "@/lib/api";
-import { getAccessToken } from "@/lib/session";
-import { QueryParamToast } from "@/components/query-param-toast";
 import { SidebarNav } from "@/app/components/SidebarNav";
+import { QueryParamToast } from "@/components/query-param-toast";
+import {
+  ApiError,
+  type CaseSummary,
+  getCurrentUser,
+  getDashboardData,
+} from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
+import { getAccessToken } from "@/lib/session";
 
 type MetricCard = { label: string; value: number };
 
@@ -35,14 +41,23 @@ function getRoleCards(role: string, s: CaseSummary): MetricCard[] {
       ];
     case "CLAIMS_SUPERVISOR":
       return [
-        { label: "For Completeness Check", value: s.cases_for_completeness_check },
+        {
+          label: "For Completeness Check",
+          value: s.cases_for_completeness_check,
+        },
         { label: "For Final Review", value: s.cases_for_final_review },
-        { label: "Ready for Transmittal", value: s.ready_for_transmittal_cases },
+        {
+          label: "Ready for Transmittal",
+          value: s.ready_for_transmittal_cases,
+        },
         { label: "Deficient Cases", value: s.deficient_cases },
       ];
     case "LIAISON":
       return [
-        { label: "Ready for Transmittal", value: s.ready_for_transmittal_cases },
+        {
+          label: "Ready for Transmittal",
+          value: s.ready_for_transmittal_cases,
+        },
         { label: "Transmitted", value: s.transmitted_cases },
         { label: "Returned Claims", value: s.returned_claims },
         { label: "Active Claims", value: s.all_active_claims },
@@ -57,7 +72,10 @@ function getRoleCards(role: string, s: CaseSummary): MetricCard[] {
     default:
       return [
         { label: "Active Claims", value: s.all_active_claims },
-        { label: "Ready For Transmittal", value: s.ready_for_transmittal_cases },
+        {
+          label: "Ready For Transmittal",
+          value: s.ready_for_transmittal_cases,
+        },
         { label: "Returned Claims", value: s.returned_claims },
         { label: "Closed Claims", value: s.closed_claims },
       ];
@@ -67,30 +85,60 @@ function getRoleCards(role: string, s: CaseSummary): MetricCard[] {
 function getRoleHero(role: string): { title: string; subtitle: string } {
   switch (role) {
     case "WARD":
-      return { title: "Ward workload.", subtitle: "Cases pending admission or discharge in your ward." };
+      return {
+        title: "Ward workload.",
+        subtitle: "Cases pending admission or discharge in your ward.",
+      };
     case "REGISTRATION":
-      return { title: "Case registration.", subtitle: "Register new patients and track admission readiness." };
+      return {
+        title: "Case registration.",
+        subtitle: "Register new patients and track admission readiness.",
+      };
     case "BILLING":
-      return { title: "Billing overview.", subtitle: "Track cases pending claims preparation." };
+      return {
+        title: "Billing overview.",
+        subtitle: "Track cases pending claims preparation.",
+      };
     case "CLAIMS":
-      return { title: "Claims preparation.", subtitle: "Cases waiting on PBEF, scanning, or document preparation." };
+      return {
+        title: "Claims preparation.",
+        subtitle: "Cases waiting on PBEF, scanning, or document preparation.",
+      };
     case "CLAIMS_SUPERVISOR":
-      return { title: "Claims review.", subtitle: "Cases pending your completeness check or final review." };
+      return {
+        title: "Claims review.",
+        subtitle: "Cases pending your completeness check or final review.",
+      };
     case "LIAISON":
-      return { title: "Transmittal queue.", subtitle: "Cases cleared and ready for submission to PhilHealth." };
+      return {
+        title: "Transmittal queue.",
+        subtitle: "Cases cleared and ready for submission to PhilHealth.",
+      };
     case "MONITORING":
-      return { title: "Monitoring status.", subtitle: "Track submitted claims and update PhilHealth statuses." };
+      return {
+        title: "Monitoring status.",
+        subtitle: "Track submitted claims and update PhilHealth statuses.",
+      };
     default:
-      return { title: "Daily claims command view.", subtitle: "High-level operations summary for active PhilHealth claims." };
+      return {
+        title: "Daily claims command view.",
+        subtitle: "High-level operations summary for active PhilHealth claims.",
+      };
   }
 }
 
 const ROLE_QUEUE: Partial<Record<string, { href: string; label: string }>> = {
-  REGISTRATION: { href: "/queues/preparation", label: "Open Preparation Queue" },
+  REGISTRATION: {
+    href: "/queues/preparation",
+    label: "Open Preparation Queue",
+  },
   BILLING: { href: "/queues/preparation", label: "Open Preparation Queue" },
   WARD: { href: "/queues/preparation", label: "Open Preparation Queue" },
   CLAIMS: { href: "/queues/preparation", label: "Open Preparation Queue" },
-  CLAIMS_SUPERVISOR: { href: "/queues/preparation", label: "Open Preparation Queue" },
+  CLAIMS_SUPERVISOR: {
+    href: "/queues/preparation",
+    label: "Open Preparation Queue",
+  },
   LIAISON: { href: "/queues/transmittal", label: "Open Transmittal Queue" },
   MONITORING: { href: "/queues/monitoring", label: "Open Monitoring Queue" },
 };
@@ -101,6 +149,9 @@ export default async function Home() {
 
   try {
     const currentUser = await getCurrentUser(token);
+    if (currentUser.is_superadmin) {
+      redirect("/admin");
+    }
     const { summary } = await getDashboardData(token);
     const hero = getRoleHero(currentUser.role);
     const cards = getRoleCards(currentUser.role, summary);
@@ -109,8 +160,18 @@ export default async function Home() {
     return (
       <div className="dashboard-layout">
         <Suspense>
-          <QueryParamToast queryKey="error" title="Error" fallbackMessage="An error occurred." kind="error" />
-          <QueryParamToast queryKey="notice" title="Success" fallbackMessage="Action completed." kind="success" />
+          <QueryParamToast
+            queryKey="error"
+            title="Error"
+            fallbackMessage="An error occurred."
+            kind="error"
+          />
+          <QueryParamToast
+            queryKey="notice"
+            title="Success"
+            fallbackMessage="Action completed."
+            kind="success"
+          />
         </Suspense>
 
         <SidebarNav user={currentUser} activePage="dashboard" />
@@ -140,7 +201,10 @@ export default async function Home() {
             </div>
             <div className="hero-metric-grid">
               {cards.map((card) => (
-                <article key={card.label} className="metric-card !gap-0 !shadow-none">
+                <article
+                  key={card.label}
+                  className="metric-card !gap-0 !shadow-none"
+                >
                   <span>{card.label}</span>
                   <strong>{card.value}</strong>
                 </article>
@@ -151,6 +215,9 @@ export default async function Home() {
       </div>
     );
   } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/login?error=Session%20expired.%20Sign%20in%20again.");
     }

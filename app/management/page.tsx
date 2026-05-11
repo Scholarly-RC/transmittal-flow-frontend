@@ -2,6 +2,8 @@ import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SidebarNav } from "@/app/components/SidebarNav";
+import { QueryParamToast } from "@/components/query-param-toast";
 import {
   ApiError,
   getCurrentUser,
@@ -9,9 +11,8 @@ import {
   getManagementSummary,
   getQueue,
 } from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
-import { QueryParamToast } from "@/components/query-param-toast";
-import { SidebarNav } from "@/app/components/SidebarNav";
 
 function agingColor(minDays: number): string {
   if (minDays >= 31) return "#9f2f4b";
@@ -72,9 +73,18 @@ export default async function ManagementPage() {
       ]);
 
     const stuckCases = [
-      ...prepQueue.items.map((i) => ({ ...i, queueName: "preparation" as const })),
-      ...transmitQueue.items.map((i) => ({ ...i, queueName: "transmittal" as const })),
-      ...monitorQueue.items.map((i) => ({ ...i, queueName: "monitoring" as const })),
+      ...prepQueue.items.map((i) => ({
+        ...i,
+        queueName: "preparation" as const,
+      })),
+      ...transmitQueue.items.map((i) => ({
+        ...i,
+        queueName: "transmittal" as const,
+      })),
+      ...monitorQueue.items.map((i) => ({
+        ...i,
+        queueName: "monitoring" as const,
+      })),
     ]
       .sort((a, b) => b.days_in_stage - a.days_in_stage)
       .slice(0, 10);
@@ -149,7 +159,13 @@ export default async function ManagementPage() {
                   <p className="eyebrow" style={{ marginBottom: "0.2rem" }}>
                     {QUEUE_LABELS[q.queue] ?? q.queue}
                   </p>
-                  <h3 style={{ margin: "0 0 0.75rem", fontSize: "2rem", lineHeight: 1 }}>
+                  <h3
+                    style={{
+                      margin: "0 0 0.75rem",
+                      fontSize: "2rem",
+                      lineHeight: 1,
+                    }}
+                  >
                     {q.total_cases}
                     <span
                       style={{
@@ -165,7 +181,9 @@ export default async function ManagementPage() {
                   </h3>
                   <div className="aging-list" style={{ marginTop: 0 }}>
                     <div className="aging-row" style={{ padding: "0.35rem 0" }}>
-                      <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                      <span
+                        style={{ fontSize: "0.82rem", color: "var(--muted)" }}
+                      >
                         Delayed
                       </span>
                       <strong
@@ -178,7 +196,9 @@ export default async function ManagementPage() {
                       </strong>
                     </div>
                     <div className="aging-row" style={{ padding: "0.35rem 0" }}>
-                      <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                      <span
+                        style={{ fontSize: "0.82rem", color: "var(--muted)" }}
+                      >
                         Deficient
                       </span>
                       <strong
@@ -194,7 +214,9 @@ export default async function ManagementPage() {
                       className="aging-row"
                       style={{ padding: "0.35rem 0", borderBottom: "none" }}
                     >
-                      <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                      <span
+                        style={{ fontSize: "0.82rem", color: "var(--muted)" }}
+                      >
                         Returned
                       </span>
                       <strong
@@ -245,7 +267,9 @@ export default async function ManagementPage() {
                         border: `1px solid ${bucket.count > 0 && bucket.min_days >= 8 ? "rgba(0,0,0,0.06)" : "transparent"}`,
                       }}
                     >
-                      <span style={{ fontSize: "0.86rem" }}>{bucket.label}</span>
+                      <span style={{ fontSize: "0.86rem" }}>
+                        {bucket.label}
+                      </span>
                       <strong
                         style={{
                           fontSize: "1.05rem",
@@ -338,7 +362,10 @@ export default async function ManagementPage() {
                         <Link
                           href={`/cases/${item.case_id}`}
                           className="inline-link"
-                          style={{ color: "var(--accent-clay)", fontWeight: 600 }}
+                          style={{
+                            color: "var(--accent-clay)",
+                            fontWeight: 600,
+                          }}
                         >
                           {item.case_number}
                         </Link>
@@ -346,7 +373,12 @@ export default async function ManagementPage() {
                       <td>
                         <div className="table-patient">
                           <strong>{item.patient_name}</strong>
-                          <span style={{ color: "var(--muted)", fontSize: "0.78rem" }}>
+                          <span
+                            style={{
+                              color: "var(--muted)",
+                              fontSize: "0.78rem",
+                            }}
+                          >
                             {item.ward_unit}
                           </span>
                         </div>
@@ -358,18 +390,19 @@ export default async function ManagementPage() {
                             fontSize: "0.73rem",
                             textTransform: "uppercase",
                             letterSpacing: "0.03em",
-                            color:
-                              item.is_returned
-                                ? "#9f2f4b"
-                                : item.is_deficient
-                                  ? "#b05a15"
-                                  : "var(--ink-soft)",
+                            color: item.is_returned
+                              ? "#9f2f4b"
+                              : item.is_deficient
+                                ? "#b05a15"
+                                : "var(--ink-soft)",
                           }}
                         >
                           {item.sub_status ?? item.main_status}
                         </span>
                       </td>
-                      <td style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
+                      <td
+                        style={{ color: "var(--muted)", fontSize: "0.82rem" }}
+                      >
                         {QUEUE_LABELS[item.queueName]}
                       </td>
                       <td>
@@ -389,7 +422,10 @@ export default async function ManagementPage() {
                         </strong>
                       </td>
                       <td
-                        style={{ color: "var(--ink-soft)", fontSize: "0.84rem" }}
+                        style={{
+                          color: "var(--ink-soft)",
+                          fontSize: "0.84rem",
+                        }}
                       >
                         {item.pending_action}
                       </td>
@@ -403,6 +439,9 @@ export default async function ManagementPage() {
       </div>
     );
   } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/login?error=Session%20expired.%20Sign%20in%20again.");
     }

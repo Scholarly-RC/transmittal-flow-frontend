@@ -20,9 +20,11 @@ export type AuthTokenResponse = {
 
 export type AuthUser = {
   id: string;
+  organization_id: string;
   username: string;
   role: string;
   name: string | null;
+  is_superadmin: boolean;
   is_active: boolean;
   created_at: string;
 };
@@ -328,6 +330,8 @@ export type RegisterUserPayload = {
   password: string;
   role: string;
   name?: string;
+  organization_id?: string;
+  is_superadmin?: boolean;
 };
 
 export type UpdateUserPayload = {
@@ -785,4 +789,71 @@ export async function updateUser(
     token,
     body: payload,
   });
+}
+
+export type Organization = {
+  id: string;
+  name: string;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type OrganizationListResponse = {
+  items: Organization[];
+  total: number;
+};
+
+export type CreateOrganizationPayload = {
+  name: string;
+};
+
+export type BootstrapOrganizationAdminPayload = {
+  username: string;
+  password: string;
+  name?: string;
+};
+
+export async function getOrganizations(token: string) {
+  return requestJson<OrganizationListResponse>("/admin/organizations", {
+    token,
+  });
+}
+
+export async function createOrganization(
+  token: string,
+  payload: CreateOrganizationPayload,
+) {
+  return requestJson<Organization>("/admin/organizations", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}
+
+export async function deactivateOrganization(
+  token: string,
+  organizationId: string,
+) {
+  return requestJson<Organization>(
+    `/admin/organizations/${organizationId}/deactivate`,
+    {
+      method: "PATCH",
+      token,
+    },
+  );
+}
+
+export async function bootstrapOrganizationAdmin(
+  token: string,
+  organizationId: string,
+  payload: BootstrapOrganizationAdminPayload,
+) {
+  return requestJson<AuthUser>(
+    `/admin/organizations/${organizationId}/bootstrap-admin`,
+    {
+      method: "POST",
+      token,
+      body: payload,
+    },
+  );
 }

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { loginAction } from "@/app/actions/auth";
 import { QueryParamToast } from "@/components/query-param-toast";
 import { ApiError, getCurrentUser } from "@/lib/api";
-import { clearAccessToken, getAccessToken } from "@/lib/session";
+import { getAccessToken } from "@/lib/session";
 
 export default async function LoginPage() {
   const token = await getAccessToken();
@@ -12,8 +12,8 @@ export default async function LoginPage() {
       await getCurrentUser(token);
       redirect("/");
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        await clearAccessToken();
+      if (!(error instanceof ApiError && error.status === 401)) {
+        throw error;
       }
     }
   }

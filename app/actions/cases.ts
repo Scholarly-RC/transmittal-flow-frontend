@@ -10,6 +10,7 @@ import {
   dischargeCase,
   finalReviewReadyCase,
   finalReviewStartCase,
+  getCurrentUser,
   monitoringUpdateCase,
   pbefCompleteCase,
   pbefStartCase,
@@ -38,6 +39,17 @@ async function requireToken() {
   return token;
 }
 
+async function requireNonSuperadmin(path: string) {
+  const token = await requireToken();
+  const currentUser = await getCurrentUser(token);
+  if (currentUser.is_superadmin) {
+    redirect(
+      withMessage(path, "error", "Super admin cannot perform case operations."),
+    );
+  }
+  return token;
+}
+
 function redirectCaseError(caseId: string, message: string): never {
   redirect(withMessage(`/cases/${caseId}`, "error", message));
 }
@@ -47,7 +59,7 @@ function redirectCaseNotice(caseId: string, message: string): never {
 }
 
 export async function createCaseAction(formData: FormData) {
-  const token = await requireToken();
+  const token = await requireNonSuperadmin("/cases/new");
 
   try {
     await createCase(token, {

@@ -1,7 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { ApiError, getCaseDetail, getCurrentUser } from "@/lib/api";
-import { getAccessToken } from "@/lib/session";
 import { SidebarNav } from "@/app/components/SidebarNav";
+import { ApiError, getCaseDetail, getCurrentUser } from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
+import { getAccessToken } from "@/lib/session";
 import { ActiveActionsPanel } from "./components/ActiveActionsPanel";
 import { CaseHeader } from "./components/CaseHeader";
 import { CaseSnapshot } from "./components/CaseSnapshot";
@@ -32,10 +33,8 @@ export default async function CaseDetailPage({
   const errorMessage = copyFromQuery(query.error);
 
   try {
-    const [currentUser, detail] = await Promise.all([
-      getCurrentUser(token),
-      getCaseDetail(id, token),
-    ]);
+    const currentUser = await getCurrentUser(token);
+    const detail = await getCaseDetail(id, token);
 
     return (
       <div className="dashboard-layout">
@@ -69,6 +68,9 @@ export default async function CaseDetailPage({
       </div>
     );
   } catch (error) {
+    if (isNextRedirectError(error)) {
+      throw error;
+    }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/login?error=Session%20expired.%20Sign%20in%20again.");
     }

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { createCaseAction } from "@/app/actions/cases";
+import { SidebarNav } from "@/app/components/SidebarNav";
 import { ApiError, getCurrentUser } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
-import { SidebarNav } from "@/app/components/SidebarNav";
 
 function copyFromQuery(value: string | undefined, fallback: string) {
   if (!value) return fallback;
@@ -30,7 +30,10 @@ export default async function NewCasePage({
   }
 
   const CREATE_CASE_ROLES = ["REGISTRATION", "BILLING", "MANAGEMENT"];
-  if (!CREATE_CASE_ROLES.includes(currentUser.role)) {
+  if (
+    !CREATE_CASE_ROLES.includes(currentUser.role) ||
+    currentUser.is_superadmin
+  ) {
     redirect("/?error=Your+role+cannot+create+cases.");
   }
 
