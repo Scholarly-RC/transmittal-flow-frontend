@@ -1,5 +1,10 @@
 import { admitCaseAction } from "@/app/actions/cases";
-import { blockedReason, canAdmit, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canAdmit,
+  todayDateString,
+} from "../../lib";
 
 export function AdmitAction({ caseId, detail, user }: ActionProps) {
   const canRun = canAdmit(detail, user);
@@ -14,7 +19,11 @@ export function AdmitAction({ caseId, detail, user }: ActionProps) {
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
-        <input type="date" name="action_date" defaultValue={todayDateString()} />
+        <input
+          type="date"
+          name="action_date"
+          defaultValue={todayDateString()}
+        />
       </label>
       <label>
         Remarks

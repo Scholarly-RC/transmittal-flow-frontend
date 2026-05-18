@@ -1,5 +1,10 @@
 import { monitoringUpdateCaseAction } from "@/app/actions/cases";
-import { blockedReason, canMonitoringUpdate, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canMonitoringUpdate,
+  todayDateString,
+} from "../../lib";
 
 export function MonitoringUpdateAction({ caseId, detail, user }: ActionProps) {
   const canRun = canMonitoringUpdate(detail, user);
@@ -17,7 +22,9 @@ export function MonitoringUpdateAction({ caseId, detail, user }: ActionProps) {
           <select name="monitoring_status" defaultValue="RECEIVED BY PHIC">
             <option value="RECEIVED BY PHIC">Received by PhilHealth</option>
             <option value="IN PROCESS">In Process</option>
-            <option value="RETURNED / WITH DEFICIENCY">Returned — With Deficiency</option>
+            <option value="RETURNED / WITH DEFICIENCY">
+              Returned — With Deficiency
+            </option>
             <option value="APPROVED">Approved</option>
             <option value="PAID / COLLECTED">Paid / Collected</option>
           </select>

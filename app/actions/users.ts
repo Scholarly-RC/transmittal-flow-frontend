@@ -4,11 +4,7 @@ import { redirect } from "next/navigation";
 import { ApiError, registerUser, updateUser } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
 
-function withMessage(
-  path: string,
-  key: "error" | "notice",
-  message: string,
-) {
+function withMessage(path: string, key: "error" | "notice", message: string) {
   return `${path}?${key}=${encodeURIComponent(message)}`;
 }
 
@@ -28,7 +24,11 @@ export async function createUserAction(formData: FormData) {
 
   if (!username || !password || !role) {
     redirect(
-      withMessage("/users", "error", "Username, password, and role are required."),
+      withMessage(
+        "/users",
+        "error",
+        "Username, password, and role are required.",
+      ),
     );
   }
 
@@ -50,8 +50,7 @@ export async function updateUserAction(formData: FormData) {
   const nameRaw = String(formData.get("name") ?? "").trim();
   const name = nameRaw || null;
   const isActiveRaw = formData.get("is_active");
-  const is_active =
-    isActiveRaw !== null ? isActiveRaw === "true" : undefined;
+  const is_active = isActiveRaw !== null ? isActiveRaw === "true" : undefined;
 
   if (!userId) {
     redirect(withMessage("/users", "error", "Invalid user ID."));

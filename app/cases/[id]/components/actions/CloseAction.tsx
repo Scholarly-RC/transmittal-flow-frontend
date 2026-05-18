@@ -1,5 +1,10 @@
 import { closeCaseAction } from "@/app/actions/cases";
-import { blockedReason, canClose, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canClose,
+  todayDateString,
+} from "../../lib";
 
 export function CloseAction({ caseId, detail, user }: ActionProps) {
   const canRun = canClose(detail, user);
@@ -14,7 +19,11 @@ export function CloseAction({ caseId, detail, user }: ActionProps) {
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
-        <input type="date" name="action_date" defaultValue={todayDateString()} />
+        <input
+          type="date"
+          name="action_date"
+          defaultValue={todayDateString()}
+        />
       </label>
       <label>
         Remarks

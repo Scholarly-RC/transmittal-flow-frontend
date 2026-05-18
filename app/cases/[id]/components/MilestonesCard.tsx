@@ -1,4 +1,4 @@
-import { formatDate, type CaseDetail } from "../lib";
+import { type CaseDetail, formatDate } from "../lib";
 
 export function MilestonesCard({ detail }: { detail: CaseDetail }) {
   const pairs = [

@@ -24,7 +24,10 @@ const ROLE_LABEL: Partial<Record<string, string>> = {
   MONITORING: "Monitoring",
 };
 
-function sumFields(summary: CaseSummary, fields: (keyof CaseSummary)[]): number {
+function sumFields(
+  summary: CaseSummary,
+  fields: (keyof CaseSummary)[],
+): number {
   return fields.reduce((acc, f) => acc + (summary[f] as number), 0);
 }
 
@@ -36,11 +39,12 @@ export function QueueNotifier({ role }: { role: string }) {
     if (!fields) return;
 
     async function poll() {
+      if (!fields) return;
       try {
         const res = await fetch("/api/summary", { cache: "no-store" });
         if (!res.ok) return;
         const summary: CaseSummary = await res.json();
-        const count = sumFields(summary, fields!);
+        const count = sumFields(summary, fields);
         if (prevCount.current !== null && count > prevCount.current) {
           const diff = count - prevCount.current;
           toast.info(

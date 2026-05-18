@@ -1,5 +1,10 @@
 import { dischargeCaseAction } from "@/app/actions/cases";
-import { blockedReason, canDischarge, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canDischarge,
+  todayDateString,
+} from "../../lib";
 
 export function DischargeAction({ caseId, detail, user }: ActionProps) {
   const canRun = canDischarge(detail, user);

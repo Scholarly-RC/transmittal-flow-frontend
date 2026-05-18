@@ -1,5 +1,5 @@
 import { CornerDownRight } from "lucide-react";
-import { formatDate, type CaseDetail } from "../lib";
+import { type CaseDetail, formatDate } from "../lib";
 
 export function DetailCollapsible({ detail }: { detail: CaseDetail }) {
   return (
@@ -20,7 +20,9 @@ export function DetailCollapsible({ detail }: { detail: CaseDetail }) {
             </div>
             <div>
               <span>Current Step</span>
-              <strong>{detail.progress.preparation.current_step || "--"}</strong>
+              <strong>
+                {detail.progress.preparation.current_step || "--"}
+              </strong>
             </div>
             <div>
               <span>Completed Steps</span>
@@ -78,7 +80,10 @@ export function DetailCollapsible({ detail }: { detail: CaseDetail }) {
                         href={`/api/documents/${item.document_id}`}
                         download
                         className="inline-link"
-                        style={{ fontSize: "0.8rem", color: "var(--accent-clay)" }}
+                        style={{
+                          fontSize: "0.8rem",
+                          color: "var(--accent-clay)",
+                        }}
                       >
                         Download Proof
                       </a>

@@ -11,6 +11,7 @@ export async function GET() {
     cache: "no-store",
   });
 
-  if (!upstream.ok) return new NextResponse("Failed", { status: upstream.status });
+  if (!upstream.ok)
+    return new NextResponse("Failed", { status: upstream.status });
   return NextResponse.json(await upstream.json());
 }

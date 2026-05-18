@@ -1,5 +1,10 @@
 import { scanningStartCaseAction } from "@/app/actions/cases";
-import { blockedReason, canScanningStart, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canScanningStart,
+  todayDateString,
+} from "../../lib";
 
 export function ScanningStartAction({ caseId, detail, user }: ActionProps) {
   const canRun = canScanningStart(detail, user);
@@ -14,7 +19,11 @@ export function ScanningStartAction({ caseId, detail, user }: ActionProps) {
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
-        <input type="date" name="action_date" defaultValue={todayDateString()} />
+        <input
+          type="date"
+          name="action_date"
+          defaultValue={todayDateString()}
+        />
       </label>
       <label>
         Remarks

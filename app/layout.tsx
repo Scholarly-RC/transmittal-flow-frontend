@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
+import { cn } from "@/lib/utils";
 import { QueueNotifier } from "./components/QueueNotifier";
 
 const spaceGrotesk = Space_Grotesk({

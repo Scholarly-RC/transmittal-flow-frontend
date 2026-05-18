@@ -1,12 +1,8 @@
 import { rerouteCaseAction } from "@/app/actions/cases";
-import { canReroute, todayDateString, type ActionProps } from "../../lib";
+import { type ActionProps, canReroute, todayDateString } from "../../lib";
 
 export function RerouteAction({ caseId, detail, user }: ActionProps) {
   const canRun = canReroute(detail, user);
-  const isRightRole =
-    user.role === "CLAIMS" ||
-    user.role === "CLAIMS_SUPERVISOR" ||
-    user.role === "MONITORING";
 
   return (
     <section
@@ -45,11 +41,8 @@ export function RerouteAction({ caseId, detail, user }: ActionProps) {
       </form>
       {!canRun && (
         <p className="action-hint">
-          {isRightRole &&
-          detail.workflow.sub_status !== "DEFICIENT" &&
-          detail.workflow.sub_status !== "RETURNED / WITH DEFICIENCY"
-            ? "Available only for DEFICIENT or RETURNED / WITH DEFICIENCY cases."
-            : "Requires CLAIMS, CLAIMS_SUPERVISOR, or MONITORING role."}
+          Requires role: CLAIMS, CLAIMS_SUPERVISOR, or MONITORING. Case must be
+          in: DEFICIENT or RETURNED / WITH DEFICIENCY.
         </p>
       )}
     </section>

@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { uploadDocumentAction } from "@/app/actions/documents";
 import { transmitCaseAction } from "@/app/actions/cases";
-import { canTransmit, todayDateString, type ActionProps } from "../../lib";
+import { uploadDocumentAction } from "@/app/actions/documents";
+import { type ActionProps, canTransmit, todayDateString } from "../../lib";
 
 export function TransmitAction({ caseId, detail, user }: ActionProps) {
   const canRun = canTransmit(detail, user);
-  const isRightRole = user.role === "LIAISON" || user.role === "CLAIMS";
 
   const [uploadState, setUploadState] = useState<
     "idle" | "uploading" | "done" | "error"
@@ -124,19 +123,14 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
           Remarks
           <input name="remarks" />
         </label>
-        <button
-          type="submit"
-          disabled={!canRun || uploadState === "uploading"}
-        >
+        <button type="submit" disabled={!canRun || uploadState === "uploading"}>
           Record Transmittal
         </button>
       </form>
       {!canRun && (
         <p className="action-hint">
-          {isRightRole &&
-          detail.workflow.main_status === "FOR CLAIMS PREPARATION"
-            ? "Available only when case is READY FOR TRANSMITTAL."
-            : "Requires LIAISON or CLAIMS role."}
+          Requires role: LIAISON or CLAIMS. Case must be in: READY FOR
+          TRANSMITTAL.
         </p>
       )}
     </section>

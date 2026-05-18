@@ -34,12 +34,11 @@ export function todayDateString(): string {
 export function blockedReason(
   enabled: boolean,
   expectedRole: string,
-  currentRole: string,
+  _currentRole: string,
   requiredState: string,
 ): string | null {
   if (enabled) return null;
-  if (currentRole !== expectedRole) return `Requires ${expectedRole} role.`;
-  return `Available only when case is ${requiredState}.`;
+  return `Requires role: ${expectedRole}. Case must be in: ${requiredState}.`;
 }
 
 export function canAdmit(detail: CaseDetail, user: AuthUser) {

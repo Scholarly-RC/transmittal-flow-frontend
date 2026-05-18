@@ -1,5 +1,10 @@
 import { finalReviewReadyCaseAction } from "@/app/actions/cases";
-import { blockedReason, canFinalReviewReady, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canFinalReviewReady,
+  todayDateString,
+} from "../../lib";
 
 export function FinalReviewReadyAction({ caseId, detail, user }: ActionProps) {
   const canRun = canFinalReviewReady(detail, user);
@@ -14,7 +19,11 @@ export function FinalReviewReadyAction({ caseId, detail, user }: ActionProps) {
       <input type="hidden" name="case_id" value={caseId} />
       <label>
         Action Date
-        <input type="date" name="action_date" defaultValue={todayDateString()} />
+        <input
+          type="date"
+          name="action_date"
+          defaultValue={todayDateString()}
+        />
       </label>
       <label>
         Batch Reference
@@ -29,7 +38,12 @@ export function FinalReviewReadyAction({ caseId, detail, user }: ActionProps) {
       </button>
       {!canRun && (
         <p className="action-hint">
-          {blockedReason(canRun, "CLAIMS_SUPERVISOR", user.role, "FOR FINAL REVIEW")}
+          {blockedReason(
+            canRun,
+            "CLAIMS_SUPERVISOR",
+            user.role,
+            "FOR FINAL REVIEW",
+          )}
         </p>
       )}
     </form>

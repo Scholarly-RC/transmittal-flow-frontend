@@ -2,7 +2,12 @@ import {
   completenessMarkCompleteCaseAction,
   completenessMarkDeficientCaseAction,
 } from "@/app/actions/cases";
-import { blockedReason, canCompletenessCheck, todayDateString, type ActionProps } from "../../lib";
+import {
+  type ActionProps,
+  blockedReason,
+  canCompletenessCheck,
+  todayDateString,
+} from "../../lib";
 
 export function CompletenessCheckAction({ caseId, detail, user }: ActionProps) {
   const canRun = canCompletenessCheck(detail, user);
@@ -18,7 +23,11 @@ export function CompletenessCheckAction({ caseId, detail, user }: ActionProps) {
         <input type="hidden" name="case_id" value={caseId} />
         <label>
           Action Date
-          <input type="date" name="action_date" defaultValue={todayDateString()} />
+          <input
+            type="date"
+            name="action_date"
+            defaultValue={todayDateString()}
+          />
         </label>
         <label>
           Remarks
@@ -33,7 +42,11 @@ export function CompletenessCheckAction({ caseId, detail, user }: ActionProps) {
         <input type="hidden" name="case_id" value={caseId} />
         <label>
           Action Date
-          <input type="date" name="action_date" defaultValue={todayDateString()} />
+          <input
+            type="date"
+            name="action_date"
+            defaultValue={todayDateString()}
+          />
         </label>
         <label>
           Deficiency Remarks

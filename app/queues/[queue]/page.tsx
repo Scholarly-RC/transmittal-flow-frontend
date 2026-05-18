@@ -88,17 +88,18 @@ export default async function QueuePage({
         ? currentUser.role
         : undefined;
 
+    const sort =
+      firstValue(query.sort) === "last_updated_at"
+        ? ("last_updated_at" as const)
+        : ("days_in_stage" as const);
+    const order =
+      firstValue(query.order) === "asc" ? ("asc" as const) : ("desc" as const);
+
     const filters = {
       search: firstValue(query.q)?.trim() || undefined,
       owner: explicitOwner || defaultOwner,
-      sort:
-        firstValue(query.sort) === "last_updated_at"
-          ? "last_updated_at"
-          : ("days_in_stage" as const),
-      order:
-        firstValue(query.order) === "asc"
-          ? ("asc" as const)
-          : ("desc" as const),
+      sort,
+      order,
       limit: normalizeLimit(firstValue(query.limit)),
     };
 

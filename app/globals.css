@@ -1236,6 +1236,34 @@
   margin-top: 0.9rem;
 }
 
+.guidance-grid {
+  margin: 0.6rem 0 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.guidance-grid div {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 0.48rem 0.56rem;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.guidance-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.guidance-grid strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}
+
 .workflow-stepper {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -1358,6 +1386,7 @@
   .detail-hero,
   .detail-grid,
   .detail-grid-wide,
+  .guidance-grid,
   .management-grid,
   .auth-hero,
   .queue-inline-filter-grid {
