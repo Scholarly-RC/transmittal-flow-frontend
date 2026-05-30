@@ -22,7 +22,6 @@ export function RequestRollbackAction({ caseId, detail, user }: ActionProps) {
       </p>
       <form action={requestRollbackAction} className="grid gap-[0.55rem]">
         <Input type="hidden" name="case_id" value={caseId} />
-        <Input type="hidden" name="to_main_status" value={target} />
         <Label className="grid gap-[0.25rem]">
           <span className="font-mono text-[0.72rem] tracking-[0.04em] text-muted uppercase">
             Reason

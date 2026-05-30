@@ -136,13 +136,30 @@ export function canClose(detail: CaseDetail, user: AuthUser) {
 }
 
 export function rollbackTargetForCase(detail: CaseDetail): string | null {
-  if (detail.workflow.main_status === "IN-HOUSE") {
-    return "REGISTERED";
+  const currentMain = detail.workflow.main_status;
+  const currentSub = detail.workflow.sub_status;
+  const lastTouch = [...detail.history]
+    .reverse()
+    .find(
+      (entry) =>
+        entry.new_main_status === currentMain &&
+        entry.new_sub_status === currentSub,
+    );
+  if (!lastTouch || !lastTouch.previous_main_status) return null;
+
+  const previousMain = lastTouch.previous_main_status;
+  let previousSub = lastTouch.previous_sub_status;
+
+  if (
+    currentMain === "FOR CLAIMS PREPARATION" &&
+    currentSub === "FOR COMPLETENESS CHECK" &&
+    previousMain === "FOR CLAIMS PREPARATION" &&
+    previousSub === "PBEF DONE"
+  ) {
+    previousSub = "PBEF IN PROGRESS";
   }
-  if (detail.workflow.main_status === "DISCHARGED") {
-    return "IN-HOUSE";
-  }
-  return null;
+
+  return previousSub || previousMain;
 }
 
 export function canRequestRollback(detail: CaseDetail, user: AuthUser) {

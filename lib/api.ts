@@ -776,7 +776,7 @@ export async function closeCase(
 export async function createRollbackRequest(
   caseId: string,
   token: string,
-  payload: { to_main_status: string; to_sub_status?: string; reason: string },
+  payload: { to_main_status?: string; to_sub_status?: string; reason: string },
 ) {
   return requestJson<RollbackRequest>(`/cases/${caseId}/rollback-requests`, {
     method: "POST",

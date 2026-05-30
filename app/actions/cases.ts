@@ -505,18 +505,16 @@ export async function closeCaseAction(formData: FormData) {
 export async function requestRollbackAction(formData: FormData) {
   const token = await requireToken();
   const caseId = String(formData.get("case_id") ?? "").trim();
-  const toMainStatus = String(formData.get("to_main_status") ?? "").trim();
   const reason = String(formData.get("rollback_reason") ?? "").trim();
   if (!caseId) {
     redirect(withMessage("/", "error", "Missing case id."));
   }
-  if (!toMainStatus || !reason) {
-    redirectCaseError(caseId, "Rollback target and reason are required.");
+  if (!reason) {
+    redirectCaseError(caseId, "Rollback reason is required.");
   }
 
   try {
     await createRollbackRequest(caseId, token, {
-      to_main_status: toMainStatus,
       reason,
     });
   } catch (error) {

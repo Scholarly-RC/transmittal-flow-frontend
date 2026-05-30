@@ -75,7 +75,6 @@ export async function transitionCaseOnKanbanActionV2(
 
     if (fromStatus === "IN-HOUSE" && toStatus === "REGISTERED") {
       await createRollbackRequest(caseId, token, {
-        to_main_status: "REGISTERED",
         reason:
           optional(payload.rollback_reason) ??
           "Requested from Kanban context menu.",
@@ -88,7 +87,6 @@ export async function transitionCaseOnKanbanActionV2(
 
     if (fromStatus === "DISCHARGED" && toStatus === "IN-HOUSE") {
       await createRollbackRequest(caseId, token, {
-        to_main_status: "IN-HOUSE",
         reason:
           optional(payload.rollback_reason) ??
           "Requested from Kanban context menu.",

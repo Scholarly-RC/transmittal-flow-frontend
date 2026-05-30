@@ -489,14 +489,8 @@ export function KanbanBoard({
     });
   }
 
-  function rollbackTarget(card: KanbanCard): "REGISTERED" | "IN-HOUSE" | null {
-    if (card.columnKey === "IN-HOUSE") return "REGISTERED";
-    if (card.columnKey === "DISCHARGED") return "IN-HOUSE";
-    return null;
-  }
-
   function canRequestRollback(card: KanbanCard): boolean {
-    if (!rollbackTarget(card)) return false;
+    if (card.columnKey === "REGISTERED") return false;
     return [
       "REGISTRATION",
       "WARD",
@@ -522,8 +516,6 @@ export function KanbanBoard({
 
   function submitRollbackRequest() {
     if (!rollbackCard) return;
-    const target = rollbackTarget(rollbackCard);
-    if (!target) return;
     const reason = rollbackReason.trim();
     if (reason.length < 10) {
       toast.error("Reason required", {
@@ -538,7 +530,6 @@ export function KanbanBoard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           caseId: rollbackCard.caseId,
-          fromStatus: rollbackCard.columnKey,
           reason,
         }),
       })
@@ -887,7 +878,7 @@ export function KanbanBoard({
         }
         description={
           rollbackCard
-            ? `This will submit a rollback request for ${rollbackCard.patientName} (${rollbackCard.columnKey} -> ${rollbackTarget(rollbackCard)}).`
+            ? `This will submit a rollback request for ${rollbackCard.patientName} (${rollbackCard.columnKey} -> previous stage).`
             : undefined
         }
         confirmText="Submit request"

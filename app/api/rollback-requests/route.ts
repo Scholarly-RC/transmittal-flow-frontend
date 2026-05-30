@@ -4,17 +4,8 @@ import { getAccessToken } from "@/lib/session";
 
 type Payload = {
   caseId?: string;
-  fromStatus?: string;
   reason?: string;
 };
-
-function targetFromStatus(
-  fromStatus: string,
-): "REGISTERED" | "IN-HOUSE" | null {
-  if (fromStatus === "IN-HOUSE") return "REGISTERED";
-  if (fromStatus === "DISCHARGED") return "IN-HOUSE";
-  return null;
-}
 
 export async function POST(request: Request) {
   const token = await getAccessToken();
@@ -36,34 +27,24 @@ export async function POST(request: Request) {
   }
 
   const caseId = String(payload.caseId ?? "").trim();
-  const fromStatus = String(payload.fromStatus ?? "").trim();
   const reason =
     String(payload.reason ?? "").trim() ||
     "Requested from Kanban context menu.";
 
-  if (!caseId || !fromStatus) {
+  if (!caseId) {
     return NextResponse.json(
-      { ok: false, message: "Missing caseId or fromStatus." },
+      { ok: false, message: "Missing caseId." },
       { status: 400 },
     );
   }
 
-  const toMainStatus = targetFromStatus(fromStatus);
-  if (!toMainStatus) {
-    return NextResponse.json(
-      { ok: false, message: "This card is not eligible for rollback request." },
-      { status: 422 },
-    );
-  }
-
   try {
-    await createRollbackRequest(caseId, token, {
-      to_main_status: toMainStatus,
+    const requestPayload = await createRollbackRequest(caseId, token, {
       reason,
     });
     return NextResponse.json({
       ok: true,
-      message: `Rollback request submitted (${fromStatus} -> ${toMainStatus}). Awaiting management approval.`,
+      message: `Rollback request submitted (${requestPayload.from_sub_status ?? requestPayload.from_main_status} -> ${requestPayload.to_sub_status ?? requestPayload.to_main_status}). Awaiting management approval.`,
     });
   } catch (error) {
     const message =
