@@ -4,6 +4,8 @@ import {
   closestCenter,
   DndContext,
   type DragEndEvent,
+  DragOverlay,
+  type DragStartEvent,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
@@ -19,7 +21,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useMemo, useState, useTransition } from "react";
+import { CirclePlus } from "lucide-react";
+import { memo, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { transitionCaseOnKanbanAction } from "@/app/actions/kanban";
 import {
@@ -60,7 +63,11 @@ type PendingTransition = {
   to: KanbanColumnKey;
 };
 
-function SortableCard({ card }: { card: KanbanCard }) {
+const SortableCard = memo(function SortableCard({
+  card,
+}: {
+  card: KanbanCard;
+}) {
   const {
     attributes,
     listeners,
@@ -82,12 +89,12 @@ function SortableCard({ card }: { card: KanbanCard }) {
         <article
           ref={setNodeRef}
           style={{ transform: CSS.Transform.toString(transform), transition }}
-          className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
+          className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line border-l-[4px] bg-card p-[0.45rem] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
             card.isReturned
-              ? " border-[color-mix(in_oklab,var(--destructive)_50%,var(--border)_50%)]"
+              ? " border-l-[color-mix(in_oklab,var(--destructive)_80%,var(--border)_20%)] border-[color-mix(in_oklab,var(--destructive)_48%,var(--border)_52%)]"
               : card.hasDeficiency
-                ? " border-[color-mix(in_oklab,#f59e0b_50%,var(--border)_50%)]"
-                : ""
+                ? " border-l-[color-mix(in_oklab,#e49b20_82%,var(--border)_18%)] border-[color-mix(in_oklab,#e49b20_45%,var(--border)_55%)]"
+                : " border-l-[color-mix(in_oklab,#618e5f_82%,var(--border)_18%)]"
           }`}
           aria-label={`Drag case ${card.caseNumber}`}
           draggable={false}
@@ -115,7 +122,7 @@ function SortableCard({ card }: { card: KanbanCard }) {
           </div>
         </article>
       </ContextMenuTrigger>
-      <ContextMenuContent>
+      <ContextMenuContent className="bg-surface-strong opacity-100">
         <ContextMenuLabel>Case actions (temporary)</ContextMenuLabel>
         <ContextMenuSeparator />
         <ContextMenuItem onSelect={() => showTemporaryAction("Open case")}>
@@ -139,37 +146,70 @@ function SortableCard({ card }: { card: KanbanCard }) {
       </ContextMenuContent>
     </ContextMenu>
   );
-}
+});
 
 function KanbanColumn({
   title,
   columnKey,
+  groupKey,
   cards,
+  showDropIndicator = false,
+  dropBeforeCardId = null,
 }: {
   title: string;
   columnKey: KanbanColumnKey;
+  groupKey: KanbanGroupKey;
   cards: KanbanCard[];
+  showDropIndicator?: boolean;
+  dropBeforeCardId?: string | null;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${columnKey}` });
+  const cardIds = useMemo(() => cards.map((card) => card.cardId), [cards]);
+  const laneTone =
+    groupKey === "pre_claims"
+      ? "bg-[color-mix(in_oklab,#eee0bb_74%,var(--background)_26%)]"
+      : groupKey === "claims_preparation"
+        ? "bg-[color-mix(in_oklab,#d7e7cc_70%,var(--background)_30%)]"
+        : groupKey === "transmittal"
+          ? "bg-[color-mix(in_oklab,#d2e7e7_70%,var(--background)_30%)]"
+          : "bg-[color-mix(in_oklab,#e8dacb_72%,var(--background)_28%)]";
 
   return (
-    <section className="grid self-start min-h-[220px] min-w-0 overflow-hidden rounded-[18px] border border-line bg-[color-mix(in_oklab,var(--card)_96%,black_4%)] shadow-[0_8px_22px_color-mix(in_oklab,black_7%,transparent_93%)]">
-      <header className="flex items-center justify-between border-b border-line bg-[color-mix(in_oklab,var(--muted)_45%,transparent_55%)] px-[0.8rem] py-[0.72rem]">
+    <section
+      className={`grid self-start min-h-[220px] min-w-0 overflow-hidden rounded-[18px] border border-line ${laneTone} shadow-[0_8px_22px_color-mix(in_oklab,black_7%,transparent_93%)]`}
+    >
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-[color-mix(in_oklab,var(--muted)_58%,transparent_42%)] px-[0.8rem] py-[0.72rem] [backdrop-filter:blur(4px)]">
         <h3>{title}</h3>
-        <span>{cards.length}</span>
+        <span className="rounded-full border border-line bg-[color-mix(in_oklab,var(--background)_86%,transparent_14%)] px-[0.5rem] py-[0.06rem] text-[0.76rem]">
+          {cards.length}
+        </span>
       </header>
       <div
         ref={setNodeRef}
-        className={`m-[0.55rem] grid min-h-[170px] min-w-0 content-start gap-[0.55rem] rounded-[12px] bg-[color-mix(in_oklab,var(--background)_88%,transparent_12%)] p-[0.65rem]${isOver ? " shadow-[0_0_0_1px_var(--ring)]" : ""}`}
+        className={`m-[0.55rem] grid min-h-[170px] min-w-0 content-start gap-[0.55rem] rounded-[12px] bg-[color-mix(in_oklab,var(--background)_88%,transparent_12%)] p-[0.65rem] transition-[box-shadow,background-color] duration-150${isOver ? " bg-[color-mix(in_oklab,var(--background)_68%,var(--ring)_32%)] shadow-[0_0_0_2px_var(--ring),0_14px_32px_color-mix(in_oklab,var(--ring)_18%,transparent_82%)]" : ""}`}
       >
-        <SortableContext
-          items={cards.map((card) => card.cardId)}
-          strategy={verticalListSortingStrategy}
-        >
+        {showDropIndicator && (
+          <div className="flex items-center justify-center rounded-[11px] border border-[color-mix(in_oklab,var(--ring)_38%,var(--line)_62%)] bg-[linear-gradient(120deg,color-mix(in_oklab,var(--ring)_10%,var(--background)_90%),color-mix(in_oklab,var(--ring)_6%,var(--background)_94%))] px-[0.62rem] py-[0.42rem] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ring)_12%,transparent_88%),0_4px_12px_color-mix(in_oklab,var(--ring)_8%,transparent_92%)]">
+            <CirclePlus
+              aria-hidden="true"
+              className="size-5 text-[color-mix(in_oklab,var(--ring)_74%,var(--muted-foreground)_26%)]"
+              strokeWidth={2.2}
+            />
+          </div>
+        )}
+        <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
           {cards.map((card) => (
-            <SortableCard key={card.cardId} card={card} />
+            <div key={card.cardId}>
+              {dropBeforeCardId === card.cardId && (
+                <div className="mb-[0.34rem] h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
+              )}
+              <SortableCard card={card} />
+            </div>
           ))}
         </SortableContext>
+        {dropBeforeCardId === null && showDropIndicator && cards.length > 0 && (
+          <div className="h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
+        )}
       </div>
     </section>
   );
@@ -194,6 +234,11 @@ export function KanbanBoard({
 }) {
   const [activeGroup, setActiveGroup] = useState<"all" | KanbanGroupKey>("all");
   const [cards, setCards] = useState(initialCards);
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [overColumnKey, setOverColumnKey] = useState<KanbanColumnKey | null>(
+    null,
+  );
+  const [overCardId, setOverCardId] = useState<string | null>(null);
   const [pendingTransition, setPendingTransition] =
     useState<PendingTransition | null>(null);
   const [isSubmitting, startTransition] = useTransition();
@@ -201,7 +246,7 @@ export function KanbanBoard({
   const sensors = useSensors(
     useSensor(MouseSensor, {
       activationConstraint: {
-        distance: 10,
+        distance: 4,
       },
     }),
     useSensor(TouchSensor, {
@@ -274,6 +319,9 @@ export function KanbanBoard({
   }
 
   function onDragEnd(event: DragEndEvent) {
+    setActiveCardId(null);
+    setOverColumnKey(null);
+    setOverCardId(null);
     const { active, over } = event;
     if (!over) return;
 
@@ -320,6 +368,24 @@ export function KanbanBoard({
     });
   }
 
+  function onDragStart(event: DragStartEvent) {
+    setActiveCardId(String(event.active.id));
+  }
+
+  function onDragOver(overId: string | null) {
+    if (!overId) {
+      setOverColumnKey(null);
+      setOverCardId(null);
+      return;
+    }
+    setOverColumnKey(resolveDropTarget(overId));
+    if (overId.startsWith("column:")) {
+      setOverCardId(null);
+      return;
+    }
+    setOverCardId(cardsById[overId] ? overId : null);
+  }
+
   function submitGatedTransition(formData: FormData) {
     if (!pendingTransition) return;
     const payload = buildPayload(formData, pendingTransition);
@@ -340,7 +406,16 @@ export function KanbanBoard({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        onDragStart={onDragStart}
+        onDragOver={(event) =>
+          onDragOver(event.over ? String(event.over.id) : null)
+        }
         onDragEnd={onDragEnd}
+        onDragCancel={() => {
+          setActiveCardId(null);
+          setOverColumnKey(null);
+          setOverCardId(null);
+        }}
       >
         <div
           className="mb-[0.85rem] flex flex-wrap gap-2"
@@ -388,7 +463,16 @@ export function KanbanBoard({
                         key={column.key}
                         title={column.label}
                         columnKey={column.key}
+                        groupKey={column.group}
                         cards={column.cards}
+                        showDropIndicator={
+                          activeCardId !== null && overColumnKey === column.key
+                        }
+                        dropBeforeCardId={
+                          activeCardId !== null && overColumnKey === column.key
+                            ? overCardId
+                            : null
+                        }
                       />
                     ))}
                 </div>
@@ -396,6 +480,32 @@ export function KanbanBoard({
             </div>
           ))}
         </div>
+        <DragOverlay>
+          {activeCardId && cardsById[activeCardId] ? (
+            <article className="grid gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] opacity-95 shadow-[0_14px_34px_color-mix(in_oklab,black_18%,transparent_82%)]">
+              <div className="grid min-w-0 gap-[0.4rem]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+                    {cardsById[activeCardId].caseNumber}
+                  </span>
+                  <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+                    {cardsById[activeCardId].columnKey}
+                  </span>
+                </div>
+                <strong className="truncate">
+                  {cardsById[activeCardId].patientName}
+                </strong>
+                <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
+                  {cardsById[activeCardId].pendingAction}
+                </p>
+                <div className="mt-[0.62rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
+                  <span>{cardsById[activeCardId].owner}</span>
+                  <span>{cardsById[activeCardId].daysInStage}d in stage</span>
+                </div>
+              </div>
+            </article>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
       <AlertDialog
