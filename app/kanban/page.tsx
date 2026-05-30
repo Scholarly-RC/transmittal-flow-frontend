@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { SidebarNav } from "@/app/components/SidebarNav";
+import { QueryParamToast } from "@/components/query-param-toast";
 import { ApiError, getCurrentUser, getQueue } from "@/lib/api";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
-import { KanbanBoard } from "./components/KanbanBoard";
+import { KanbanBoardClient } from "./components/KanbanBoardClient";
 import { buildKanbanCards } from "./lib";
 
 export default async function KanbanPage() {
@@ -27,21 +29,25 @@ export default async function KanbanPage() {
     const cards = buildKanbanCards(Array.from(unique.values()));
 
     return (
-      <div className="dashboard-layout">
+      <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+        <Suspense>
+          <QueryParamToast
+            queryKey="error"
+            title="Error"
+            fallbackMessage="An error occurred."
+            kind="error"
+          />
+          <QueryParamToast
+            queryKey="notice"
+            title="Success"
+            fallbackMessage="Action completed."
+            kind="success"
+          />
+        </Suspense>
         <SidebarNav user={currentUser} activePage="kanban" />
-        <main className="dashboard-shell dashboard-content">
-          <section className="section-block">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">Workflow Board</p>
-                <h1>Kanban</h1>
-                <p className="meta-copy">
-                  Drag a case card into a new status lane. Required transitions
-                  open a confirmation form before commit.
-                </p>
-              </div>
-            </div>
-            <KanbanBoard user={currentUser} initialCards={cards} />
+        <main className="w-full min-w-0 px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
+          <section className="mt-4">
+            <KanbanBoardClient user={currentUser} initialCards={cards} />
           </section>
         </main>
       </div>

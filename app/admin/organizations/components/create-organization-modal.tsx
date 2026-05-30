@@ -15,7 +15,7 @@ export function CreateOrganizationModal() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className="tf-btn tf-btn-primary">
+        <button type="button" className="btn-primary">
           Create Organization
         </button>
       </AlertDialogTrigger>
@@ -26,23 +26,27 @@ export function CreateOrganizationModal() {
             Add a new organization for tenant-isolated users and records.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <form action={createOrganizationAction} className="action-card">
-          <label>
+        <form
+          action={createOrganizationAction}
+          className="grid gap-[0.45rem] rounded-[14px] border border-line bg-[rgba(255,255,255,0.75)] p-[0.75rem]"
+        >
+          <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Organization Name
             <input
               name="name"
               required
               minLength={2}
               placeholder="e.g. North District Hospital"
+              className="input-soft"
             />
           </label>
-          <div className="tf-btn-row">
+          <div className="mt-1 flex justify-end gap-2">
             <AlertDialogCancel asChild>
-              <button type="button" className="tf-btn tf-btn-secondary">
+              <button type="button" className="btn-secondary">
                 Cancel
               </button>
             </AlertDialogCancel>
-            <button type="submit" className="tf-btn tf-btn-primary">
+            <button type="submit" className="btn-primary">
               Create
             </button>
           </div>

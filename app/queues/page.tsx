@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logoutAction } from "@/app/actions/auth";
+import { SidebarNav } from "@/app/components/SidebarNav";
 import { ApiError, getCurrentUser } from "@/lib/api";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
@@ -18,79 +18,51 @@ export default async function QueuesIndexPage() {
     }
 
     return (
-      <div className="dashboard-layout">
-        <aside className="dashboard-sidebar reveal-up">
-          <div className="sidebar-block">
-            <p className="eyebrow">Transmittal Flow</p>
-            <h2>Navigation</h2>
-            <p className="meta-copy">
-              Signed in as{" "}
-              <strong>{currentUser.name || currentUser.username}</strong>
-            </p>
-          </div>
-          <nav className="sidebar-nav" aria-label="Main navigation">
-            <Link href="/" className="sidebar-link">
-              Dashboard
-            </Link>
-            <Link href="/cases/new" className="sidebar-link">
-              Create Case
-            </Link>
-            <Link
-              href="/queues/preparation"
-              className="sidebar-link sidebar-link-active"
-            >
-              Queues
-            </Link>
-            <div className="sidebar-submenu">
-              <Link href="/queues/preparation" className="sidebar-sublink">
-                Preparation
-              </Link>
-              <Link href="/queues/transmittal" className="sidebar-sublink">
-                Transmittal
-              </Link>
-              <Link href="/queues/monitoring" className="sidebar-sublink">
-                Monitoring
-              </Link>
-            </div>
-          </nav>
-          <div className="sidebar-block sidebar-block-bottom">
-            <form action={logoutAction}>
-              <button type="submit" className="logout-button">
-                Sign out
-              </button>
-            </form>
-          </div>
-        </aside>
-
-        <main className="dashboard-shell dashboard-content">
-          <section className="section-block">
-            <div className="section-head">
+      <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+        <SidebarNav user={currentUser} activePage="queues-preparation" />
+        <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+          <section className="mt-4">
+            <div className="mb-[0.72rem] flex items-end justify-between">
               <div>
-                <p className="eyebrow">Queues</p>
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Queues
+                </p>
                 <h1>Select a queue page</h1>
               </div>
             </div>
-            <div className="hero-metric-grid">
+            <div className="grid grid-cols-2 gap-[0.65rem] max-[720px]:grid-cols-1">
               <Link
                 href="/queues/preparation"
-                className="metric-card !gap-0 !shadow-none"
+                className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]"
               >
-                <span>Preparation Queue</span>
-                <strong>Open</strong>
+                <span className="mb-[0.35rem] block text-[0.82rem] text-muted">
+                  Preparation Queue
+                </span>
+                <strong className="text-[clamp(1.7rem,2.6vw,2.15rem)] leading-none">
+                  Open
+                </strong>
               </Link>
               <Link
                 href="/queues/transmittal"
-                className="metric-card !gap-0 !shadow-none"
+                className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]"
               >
-                <span>Transmittal Queue</span>
-                <strong>Open</strong>
+                <span className="mb-[0.35rem] block text-[0.82rem] text-muted">
+                  Transmittal Queue
+                </span>
+                <strong className="text-[clamp(1.7rem,2.6vw,2.15rem)] leading-none">
+                  Open
+                </strong>
               </Link>
               <Link
                 href="/queues/monitoring"
-                className="metric-card !gap-0 !shadow-none"
+                className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]"
               >
-                <span>Monitoring Queue</span>
-                <strong>Open</strong>
+                <span className="mb-[0.35rem] block text-[0.82rem] text-muted">
+                  Monitoring Queue
+                </span>
+                <strong className="text-[clamp(1.7rem,2.6vw,2.15rem)] leading-none">
+                  Open
+                </strong>
               </Link>
             </div>
           </section>

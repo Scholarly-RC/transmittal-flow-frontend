@@ -93,17 +93,19 @@ export function ActiveActionsPanel({
 
   if (active.length === 0) {
     return (
-      <section className="detail-card reveal-up">
-        <p className="eyebrow">Actions</p>
+      <section className="rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] animate-[revealUp_520ms_ease_both] max-[720px]:rounded-[22px]">
+        <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+          Actions
+        </p>
         <h2>No action needed right now</h2>
-        <p className="detail-subtitle">
+        <p className="text-ink-soft">
           This case is waiting on another team or is in a state that
           doesn&apos;t require input from your role.
         </p>
-        <p className="note-strip">
+        <p className="mt-[0.85rem] rounded-[14px] border border-line bg-panel-muted p-[0.8rem] text-ink-soft">
           Current owner: {detail.workflow.current_owner_role}
         </p>
-        <p className="note-strip">
+        <p className="mt-[0.85rem] rounded-[14px] border border-line bg-panel-muted p-[0.8rem] text-ink-soft">
           Next required action: {detail.workflow.pending_action}
         </p>
       </section>
@@ -111,7 +113,7 @@ export function ActiveActionsPanel({
   }
 
   return (
-    <div className="reveal-up">
+    <div className="animate-[revealUp_520ms_ease_both]">
       {active.map(({ name, Component }) => (
         <Component key={name} caseId={caseId} detail={detail} user={user} />
       ))}

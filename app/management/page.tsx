@@ -90,7 +90,7 @@ export default async function ManagementPage() {
       .slice(0, 10);
 
     return (
-      <div className="dashboard-layout">
+      <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
         <Suspense>
           <QueryParamToast
             queryKey="error"
@@ -102,18 +102,23 @@ export default async function ManagementPage() {
 
         <SidebarNav user={currentUser} activePage="management" />
 
-        <main className="dashboard-shell dashboard-content">
-          <section className="hero-panel dashboard-hero">
-            <div className="hero-panel-inner">
-              <div className="hero-copy reveal-up">
-                <p className="eyebrow">Management</p>
-                <h1>Pipeline overview.</h1>
-                <p className="hero-description">
+        <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+          <section className="relative mb-[0.25rem] grid gap-6 overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(135deg,rgba(255,249,240,0.95),rgba(247,237,221,0.85))] p-[1.35rem] shadow-[var(--shadow)]">
+            <div className="absolute right-[-6rem] bottom-[-6rem] h-56 w-56 rounded-full bg-[linear-gradient(135deg,rgba(201,109,69,0.18),rgba(217,164,65,0.12))]" />
+            <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] items-stretch gap-4 max-[1080px]:grid-cols-1">
+              <div className="animate-[revealUp_520ms_ease_both]">
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Management
+                </p>
+                <h1 className="mt-[0.35rem] mb-[0.5rem] text-[clamp(2rem,3.8vw,3.4rem)] leading-[0.98] tracking-[-0.05em]">
+                  Pipeline overview.
+                </h1>
+                <p className="max-w-[48ch] leading-[1.45] text-ink-soft">
                   Queue health, aging, and longest-waiting cases across the
                   entire claims pipeline.
                 </p>
               </div>
-              <div className="hero-side">
+              <div className="flex flex-col gap-[0.85rem]">
                 <div
                   style={{
                     display: "grid",
@@ -121,13 +126,15 @@ export default async function ManagementPage() {
                     gap: "0.55rem",
                   }}
                 >
-                  <article className="metric-card !gap-0 !shadow-none">
+                  <article className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]">
                     <span>Active Cases</span>
                     <strong>{summary.total_active_cases}</strong>
                   </article>
-                  <article className="metric-card !gap-0 !shadow-none metric-card-rose">
+                  <article className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]">
                     <span>Delayed Cases</span>
-                    <strong>{summary.total_delayed_cases}</strong>
+                    <strong className="text-[#9f2f4b]">
+                      {summary.total_delayed_cases}
+                    </strong>
                   </article>
                 </div>
               </div>
@@ -135,10 +142,12 @@ export default async function ManagementPage() {
           </section>
 
           {/* Queue Summary */}
-          <section className="section-block">
+          <section className="mt-4">
             <div className="section-head">
               <div>
-                <p className="eyebrow">Queues</p>
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Queues
+                </p>
                 <h2>Stage breakdown</h2>
               </div>
             </div>
@@ -153,10 +162,10 @@ export default async function ManagementPage() {
                 <Link
                   key={q.queue}
                   href={QUEUE_HREFS[q.queue] ?? "/queues/preparation"}
-                  className="detail-card management-card"
+                  className="rounded-[24px] border border-line bg-surface p-[1rem] [backdrop-filter:blur(14px)]"
                   style={{ textDecoration: "none" }}
                 >
-                  <p className="eyebrow" style={{ marginBottom: "0.2rem" }}>
+                  <p className="mb-[0.2rem] font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
                     {QUEUE_LABELS[q.queue] ?? q.queue}
                   </p>
                   <h3
@@ -235,13 +244,15 @@ export default async function ManagementPage() {
           </section>
 
           {/* Aging Buckets */}
-          <section className="section-block">
+          <section className="mt-4">
             <div className="section-head">
               <div>
-                <p className="eyebrow">Aging</p>
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Aging
+                </p>
                 <h2>Days in stage</h2>
               </div>
-              <p className="meta-copy">
+              <p className="text-[0.84rem] text-muted">
                 Generated{" "}
                 {new Date(aging.generated_at).toLocaleTimeString("en-PH", {
                   hour: "2-digit",
@@ -250,9 +261,9 @@ export default async function ManagementPage() {
               </p>
             </div>
 
-            <div className="management-grid">
+            <div className="grid grid-cols-2 gap-[0.8rem] max-[1080px]:grid-cols-1">
               {/* Bucket breakdown */}
-              <div className="detail-card management-card">
+              <div className="rounded-[24px] border border-line bg-surface p-[1rem] [backdrop-filter:blur(14px)]">
                 <h3>All queues</h3>
                 <div className="aging-list">
                   {aging.buckets.map((bucket) => (
@@ -284,7 +295,7 @@ export default async function ManagementPage() {
               </div>
 
               {/* Delayed by queue */}
-              <div className="detail-card management-card">
+              <div className="rounded-[24px] border border-line bg-surface p-[1rem] [backdrop-filter:blur(14px)]">
                 <h3>Delayed by queue</h3>
                 <div className="aging-list">
                   {Object.entries(aging.delayed_by_queue).map(
@@ -319,7 +330,7 @@ export default async function ManagementPage() {
                     ),
                   )}
                 </div>
-                <p className="meta-copy" style={{ marginTop: "0.9rem" }}>
+                <p className="mt-[0.9rem] text-[0.84rem] text-muted">
                   Delayed = more than 7 days in stage.
                 </p>
               </div>
@@ -327,41 +338,60 @@ export default async function ManagementPage() {
           </section>
 
           {/* Stuck Cases */}
-          <section className="section-block">
+          <section className="mt-4">
             <div className="section-head">
               <div>
-                <p className="eyebrow">Attention Required</p>
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Attention Required
+                </p>
                 <h2>Longest-waiting cases</h2>
               </div>
-              <p className="meta-copy">Top 10 across all queues</p>
+              <p className="text-[0.84rem] text-muted">
+                Top 10 across all queues
+              </p>
             </div>
 
-            <div className="case-table-wrap">
-              <table className="case-table">
+            <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
+              <table className="w-full border-collapse">
                 <thead>
                   <tr>
-                    <th>Case No.</th>
-                    <th>Patient</th>
-                    <th>Status</th>
-                    <th>Queue</th>
-                    <th>Days in Stage</th>
-                    <th>Pending Action</th>
+                    <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                      Case No.
+                    </th>
+                    <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                      Patient
+                    </th>
+                    <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                      Status
+                    </th>
+                    <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                      Queue
+                    </th>
+                    <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                      Days in Stage
+                    </th>
+                    <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                      Pending Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {stuckCases.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="case-table-empty">
+                      <td
+                        colSpan={6}
+                        className="px-[0.64rem] py-[1.1rem] text-center text-muted"
+                      >
                         No cases found.
                       </td>
                     </tr>
                   )}
                   {stuckCases.map((item) => (
                     <tr key={item.id}>
-                      <td>
+                      <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                         <Link
                           href={`/cases/${item.case_id}`}
-                          className="inline-link"
+                          className="inline-flex items-center gap-[0.35rem]"
                           style={{
                             color: "var(--accent-clay)",
                             fontWeight: 600,
@@ -370,7 +400,7 @@ export default async function ManagementPage() {
                           {item.case_number}
                         </Link>
                       </td>
-                      <td>
+                      <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                         <div className="table-patient">
                           <strong>{item.patient_name}</strong>
                           <span
@@ -383,7 +413,7 @@ export default async function ManagementPage() {
                           </span>
                         </div>
                       </td>
-                      <td>
+                      <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                         <span
                           style={{
                             fontFamily: "var(--font-mono)",
@@ -400,12 +430,10 @@ export default async function ManagementPage() {
                           {item.sub_status ?? item.main_status}
                         </span>
                       </td>
-                      <td
-                        style={{ color: "var(--muted)", fontSize: "0.82rem" }}
-                      >
+                      <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
                         {QUEUE_LABELS[item.queueName]}
                       </td>
-                      <td>
+                      <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                         <strong
                           style={{
                             color:
@@ -422,6 +450,7 @@ export default async function ManagementPage() {
                         </strong>
                       </td>
                       <td
+                        className="border-b border-line px-[0.64rem] py-[0.7rem] text-left"
                         style={{
                           color: "var(--ink-soft)",
                           fontSize: "0.84rem",
@@ -448,17 +477,22 @@ export default async function ManagementPage() {
 
     const message = error instanceof Error ? error.message : "Unknown error";
     return (
-      <main className="dashboard-shell">
-        <section className="hero-panel hero-panel-error">
-          <div className="error-callout">
+      <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+        <section className="relative grid grid-cols-1 gap-6 overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(135deg,rgba(255,249,240,0.95),rgba(247,237,221,0.85))] p-[1.35rem] shadow-[var(--shadow)]">
+          <div className="absolute right-[-6rem] bottom-[-6rem] h-56 w-56 rounded-full bg-[linear-gradient(135deg,rgba(201,109,69,0.18),rgba(217,164,65,0.12))]" />
+          <div className="flex items-start gap-4">
             <AlertCircle size={18} />
             <div>
-              <p className="eyebrow">Error</p>
-              <h1>Could not load management data.</h1>
-              <p className="hero-description">
+              <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                Error
+              </p>
+              <h1 className="mt-[0.35rem] mb-[0.5rem] text-[clamp(2rem,3.8vw,3.4rem)] leading-[0.98] tracking-[-0.05em]">
+                Could not load management data.
+              </h1>
+              <p className="max-w-[48ch] leading-[1.45] text-ink-soft">
                 Verify API connection and login state, then retry.
               </p>
-              <p className="error-detail">{message}</p>
+              <p className="text-ink-soft">{message}</p>
             </div>
           </div>
         </section>

@@ -18,8 +18,47 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-ink-soft: var(--ink-soft);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-accent-clay: var(--accent-clay);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-olive: var(--accent-olive);
+  --color-accent-rose: var(--accent-rose);
+  --color-overlay: rgba(22, 18, 13, 0.58);
+  --color-panel-soft: rgba(255, 255, 255, 0.74);
+  --color-panel-strong: rgba(255, 255, 255, 0.85);
+  --color-panel-muted: rgba(255, 255, 255, 0.72);
+  --color-sidebar: rgba(255, 251, 244, 0.9);
+  --color-success-soft: rgba(88, 115, 79, 0.1);
+  --color-success-border: rgba(88, 115, 79, 0.4);
+  --color-brand-border: rgba(88, 115, 79, 0.36);
+  --color-panel-subtle: rgba(255, 255, 255, 0.64);
+  --color-panel-input: rgba(255, 255, 255, 0.9);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+}
+
+@utility btn-primary {
+  @apply h-[2.35rem] cursor-pointer rounded-[9px] border border-brand-border bg-[linear-gradient(135deg,#4f6b46,#6b885f)] px-4 text-[0.86rem] font-semibold text-white whitespace-nowrap;
+}
+
+@utility btn-secondary {
+  @apply h-[2.35rem] cursor-pointer rounded-[9px] border border-line bg-panel-strong px-4 text-[0.86rem] font-semibold text-foreground whitespace-nowrap;
+}
+
+@utility btn-secondary-sm {
+  @apply h-[1.9rem] cursor-pointer rounded-[8px] border border-line bg-panel-strong px-[0.7rem] text-[0.8rem] font-semibold text-foreground whitespace-nowrap;
+}
+
+@utility panel-card {
+  @apply rounded-[14px] border border-line bg-panel-muted p-[0.8rem];
+}
+
+@utility input-soft {
+  @apply h-[2.25rem] rounded-[9px] border border-line bg-white px-[0.62rem] font-sans text-foreground normal-case;
 }
 
 @layer base {
@@ -1051,6 +1090,38 @@
 
 .create-case-card {
   padding: 1rem;
+}
+
+.case-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(22, 18, 13, 0.58);
+  backdrop-filter: blur(5px);
+  display: block;
+  padding: 0;
+}
+
+.case-modal {
+  position: fixed;
+  inset: 4px;
+  width: auto;
+  height: auto;
+  max-height: none;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--surface-strong) 94%, white 6%);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.case-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in oklab, var(--surface-strong) 94%, white 6%);
+  padding-bottom: 0.5rem;
 }
 
 .create-case-header {

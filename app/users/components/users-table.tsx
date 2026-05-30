@@ -41,43 +41,53 @@ export function UsersTable({
 
   return (
     <>
-      <div className="case-table-wrap">
-        <table className="case-table">
+      <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
+        <table className="w-full border-collapse">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Created</th>
+              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                Name
+              </th>
+              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                Username
+              </th>
+              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                Role
+              </th>
+              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                Status
+              </th>
+              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                Created
+              </th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {users.length === 0 && (
               <tr>
-                <td colSpan={6} className="case-table-empty">
+                <td
+                  colSpan={6}
+                  className="px-[0.64rem] py-[1.1rem] text-center text-muted"
+                >
                   No users found.
                 </td>
               </tr>
             )}
             {users.map((user) => (
               <tr key={user.id}>
-                <td>
+                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <strong>{user.name || "—"}</strong>
                 </td>
-                <td>
-                  <code style={{ fontSize: "0.82rem" }}>{user.username}</code>
+                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  <code className="text-[0.82rem]">{user.username}</code>
                 </td>
-                <td>
-                  <span
-                    className="hero-chip"
-                    style={{ fontSize: "0.7rem", padding: "0.3rem 0.6rem" }}
-                  >
+                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel-soft px-[0.6rem] py-[0.3rem] font-mono text-[0.7rem] tracking-[0.04em] uppercase">
                     {user.role}
                   </span>
                 </td>
-                <td>
+                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <span
                     style={{
                       color: user.is_active ? "#355f42" : "#7b2430",
@@ -88,14 +98,14 @@ export function UsersTable({
                     {user.is_active ? "Active" : "Inactive"}
                   </span>
                 </td>
-                <td style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
+                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
                   {formatDate(user.created_at)}
                 </td>
-                <td>
+                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <button
                     type="button"
                     onClick={() => setEditTarget(user)}
-                    className="tf-btn tf-btn-secondary tf-btn-sm"
+                    className="btn-secondary-sm"
                   >
                     Edit
                   </button>
@@ -119,62 +129,31 @@ export function UsersTable({
             <form
               key={editTarget.id}
               action={updateUserAction}
-              style={{ display: "grid", gap: "0.65rem", marginTop: "0.25rem" }}
+              className="mt-1 grid gap-[0.65rem]"
             >
               <input type="hidden" name="user_id" value={editTarget.id} />
 
-              <label
-                className="action-card"
-                style={{ background: "none", border: "none", padding: 0 }}
-              >
-                <span
-                  style={{
-                    color: "var(--muted)",
-                    fontSize: "0.74rem",
-                    fontFamily: "var(--font-mono)",
-                    textTransform: "uppercase",
-                  }}
-                >
+              <label className="grid gap-[0.26rem]">
+                <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Name
                 </span>
                 <input
                   name="name"
                   defaultValue={editTarget.name ?? ""}
                   placeholder="Full name"
-                  style={{
-                    height: "2.25rem",
-                    border: "1px solid var(--line)",
-                    borderRadius: "9px",
-                    padding: "0 0.62rem",
-                    font: "inherit",
-                    background: "#fff",
-                  }}
+                  className="input-soft"
                 />
               </label>
 
-              <label style={{ display: "grid", gap: "0.26rem" }}>
-                <span
-                  style={{
-                    color: "var(--muted)",
-                    fontSize: "0.74rem",
-                    fontFamily: "var(--font-mono)",
-                    textTransform: "uppercase",
-                  }}
-                >
+              <label className="grid gap-[0.26rem]">
+                <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Role
                 </span>
                 <select
                   name="role"
                   defaultValue={editTarget.role}
                   disabled={editTarget.id === currentUserId}
-                  style={{
-                    height: "2.25rem",
-                    border: "1px solid var(--line)",
-                    borderRadius: "9px",
-                    padding: "0 0.62rem",
-                    font: "inherit",
-                    background: "#fff",
-                  }}
+                  className="input-soft"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -183,51 +162,39 @@ export function UsersTable({
                   ))}
                 </select>
                 {editTarget.id === currentUserId && (
-                  <p className="action-hint">Cannot change your own role.</p>
+                  <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
+                    Cannot change your own role.
+                  </p>
                 )}
               </label>
 
-              <label style={{ display: "grid", gap: "0.26rem" }}>
-                <span
-                  style={{
-                    color: "var(--muted)",
-                    fontSize: "0.74rem",
-                    fontFamily: "var(--font-mono)",
-                    textTransform: "uppercase",
-                  }}
-                >
+              <label className="grid gap-[0.26rem]">
+                <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Status
                 </span>
                 <select
                   name="is_active"
                   defaultValue={String(editTarget.is_active)}
                   disabled={editTarget.id === currentUserId}
-                  style={{
-                    height: "2.25rem",
-                    border: "1px solid var(--line)",
-                    borderRadius: "9px",
-                    padding: "0 0.62rem",
-                    font: "inherit",
-                    background: "#fff",
-                  }}
+                  className="input-soft"
                 >
                   <option value="true">Active</option>
                   <option value="false">Inactive</option>
                 </select>
                 {editTarget.id === currentUserId && (
-                  <p className="action-hint">
+                  <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
                     Cannot deactivate your own account.
                   </p>
                 )}
               </label>
 
-              <div className="tf-btn-row" style={{ marginTop: "0.3rem" }}>
+              <div className="mt-[0.3rem] flex justify-end gap-2">
                 <AlertDialogCancel asChild>
-                  <button type="button" className="tf-btn tf-btn-secondary">
+                  <button type="button" className="btn-secondary">
                     Cancel
                   </button>
                 </AlertDialogCancel>
-                <button type="submit" className="tf-btn tf-btn-primary">
+                <button type="submit" className="btn-primary">
                   Save Changes
                 </button>
               </div>

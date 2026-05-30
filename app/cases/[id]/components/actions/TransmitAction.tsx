@@ -128,7 +128,7 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
         </button>
       </form>
       {!canRun && (
-        <p className="action-hint">
+        <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
           Requires role: LIAISON or CLAIMS. Case must be in: READY FOR
           TRANSMITTAL.
         </p>

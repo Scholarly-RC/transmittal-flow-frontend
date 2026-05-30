@@ -40,7 +40,7 @@ export function RerouteAction({ caseId, detail, user }: ActionProps) {
         </button>
       </form>
       {!canRun && (
-        <p className="action-hint">
+        <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
           Requires role: CLAIMS, CLAIMS_SUPERVISOR, or MONITORING. Case must be
           in: DEFICIENT or RETURNED / WITH DEFICIENCY.
         </p>

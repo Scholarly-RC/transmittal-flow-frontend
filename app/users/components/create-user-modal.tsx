@@ -26,7 +26,7 @@ export function CreateUserModal() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className="tf-btn tf-btn-primary">
+        <button type="button" className="btn-primary">
           Create User
         </button>
       </AlertDialogTrigger>
@@ -38,28 +38,30 @@ export function CreateUserModal() {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <form action={createUserAction} className="action-card">
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: "0.55rem",
-            }}
-          >
-            <label>
+        <form
+          action={createUserAction}
+          className="grid gap-[0.45rem] rounded-[14px] border border-line bg-panel-muted p-[0.75rem]"
+        >
+          <div className="grid grid-cols-2 gap-[0.55rem] max-[720px]:grid-cols-1">
+            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Name
-              <input name="name" placeholder="Full name (optional)" />
+              <input
+                name="name"
+                placeholder="Full name (optional)"
+                className="input-soft"
+              />
             </label>
-            <label>
+            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Username
               <input
                 name="username"
                 required
                 minLength={3}
                 placeholder="e.g. jdelacruz"
+                className="input-soft"
               />
             </label>
-            <label>
+            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Password
               <input
                 type="password"
@@ -67,11 +69,12 @@ export function CreateUserModal() {
                 required
                 minLength={8}
                 placeholder="Min 8 characters"
+                className="input-soft"
               />
             </label>
-            <label>
+            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Role
-              <select name="role" required>
+              <select name="role" required className="input-soft">
                 {ROLES.map((role) => (
                   <option key={role} value={role}>
                     {role}
@@ -81,13 +84,13 @@ export function CreateUserModal() {
             </label>
           </div>
 
-          <div className="tf-btn-row">
+          <div className="mt-1 flex justify-end gap-2">
             <AlertDialogCancel asChild>
-              <button type="button" className="tf-btn tf-btn-secondary">
+              <button type="button" className="btn-secondary">
                 Cancel
               </button>
             </AlertDialogCancel>
-            <button type="submit" className="tf-btn tf-btn-primary">
+            <button type="submit" className="btn-primary">
               Create User
             </button>
           </div>

@@ -26,7 +26,7 @@ export function DeactivateOrganizationButton({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <button type="button" className="tf-btn tf-btn-secondary tf-btn-sm">
+        <button type="button" className="btn-secondary-sm">
           Deactivate
         </button>
       </AlertDialogTrigger>
@@ -42,12 +42,12 @@ export function DeactivateOrganizationButton({
           <input type="hidden" name="organization_id" value={organizationId} />
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <button type="button" className="tf-btn tf-btn-secondary">
+              <button type="button" className="btn-secondary">
                 Cancel
               </button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <button type="submit" className="tf-btn tf-btn-primary">
+              <button type="submit" className="btn-primary">
                 Confirm Deactivate
               </button>
             </AlertDialogAction>

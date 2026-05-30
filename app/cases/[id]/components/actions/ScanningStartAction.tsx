@@ -33,7 +33,7 @@ export function ScanningStartAction({ caseId, detail, user }: ActionProps) {
         Send for Scanning
       </button>
       {!canRun && (
-        <p className="action-hint">
+        <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
           {blockedReason(canRun, "CLAIMS", user.role, "COMPLETE")}
         </p>
       )}

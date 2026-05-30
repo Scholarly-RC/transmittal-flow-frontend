@@ -1,0 +1,180 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { createCaseAction } from "@/app/actions/cases";
+import type { AuthUser } from "@/lib/api";
+import type { KanbanCard } from "../types";
+
+const KanbanBoard = dynamic(
+  () => import("./KanbanBoard").then((mod) => mod.KanbanBoard),
+  { ssr: false },
+);
+
+export function KanbanBoardClient({
+  user,
+  initialCards,
+}: {
+  user: AuthUser;
+  initialCards: KanbanCard[];
+}) {
+  const [open, setOpen] = useState(false);
+  const canCreateCase =
+    ["REGISTRATION", "BILLING", "MANAGEMENT"].includes(user.role) &&
+    !user.is_superadmin;
+
+  return (
+    <>
+      <div className="mb-[0.72rem] flex items-end justify-between gap-3">
+        <div>
+          <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+            Workflow Board
+          </p>
+          <h1 className="mt-[0.2rem] mb-0 text-[1.35rem]">Kanban</h1>
+          <p className="text-[0.84rem] text-muted">
+            Drag a case card into a new status lane. Required transitions open a
+            confirmation form before commit.
+          </p>
+        </div>
+        {canCreateCase ? (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setOpen(true)}
+          >
+            Create Case
+          </button>
+        ) : null}
+      </div>
+
+      <KanbanBoard user={user} initialCards={initialCards} />
+
+      {open ? (
+        <div
+          className="fixed inset-0 z-80 block bg-[rgba(22,18,13,0.58)] p-0 [backdrop-filter:blur(5px)]"
+          role="dialog"
+          aria-modal="true"
+        >
+          <section className="fixed inset-1 h-auto w-auto overflow-auto rounded-[18px] border border-line bg-[color-mix(in_oklab,var(--surface-strong)_94%,white_6%)] p-5 shadow-[var(--shadow)]">
+            <div className="sticky top-0 z-1 mb-[0.9rem] flex items-start justify-between gap-3 bg-[color-mix(in_oklab,var(--surface-strong)_94%,white_6%)] pb-2">
+              <div>
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Case Registration
+                </p>
+                <h1 className="mt-[0.35rem] mb-[0.4rem]">
+                  Create new PhilHealth case
+                </h1>
+                <p className="text-ink-soft">
+                  Required fields follow the backend case registration contract.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setOpen(false)}
+              >
+                Close
+              </button>
+            </div>
+
+            <form
+              action={createCaseAction}
+              className="grid grid-cols-2 gap-[0.7rem] max-[720px]:grid-cols-1"
+            >
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                Patient ID
+                <input
+                  name="patient_id"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                Case Number
+                <input
+                  name="case_number"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="col-span-2 grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase max-[720px]:col-span-1">
+                Patient Name
+                <input
+                  name="patient_name"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                PhilHealth PIN
+                <input
+                  name="philhealth_pin"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                Membership Category
+                <input
+                  name="membership_category"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                Initial Eligibility Check
+                <input
+                  name="initial_eligibility_check"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="col-span-2 grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase max-[720px]:col-span-1">
+                Attending Physician
+                <input
+                  name="attending_physician"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                Ward / Unit
+                <input
+                  name="ward_unit"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+                Admission Date
+                <input
+                  type="date"
+                  name="admission_date"
+                  required
+                  className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
+                />
+              </label>
+
+              <div className="col-span-2 mt-1 max-[720px]:col-span-1">
+                <button
+                  type="submit"
+                  className="h-[2.55rem] cursor-pointer rounded-[10px] border border-[rgba(88,115,79,0.36)] bg-[linear-gradient(135deg,#4f6b46,#6b885f)] px-4 font-semibold text-white"
+                >
+                  Create Case
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      ) : null}
+    </>
+  );
+}

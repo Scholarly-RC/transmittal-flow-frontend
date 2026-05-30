@@ -5,7 +5,8 @@ import {
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useDroppable,
   useSensor,
   useSensors,
@@ -18,7 +19,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { transitionCaseOnKanbanAction } from "@/app/actions/kanban";
@@ -66,35 +66,41 @@ function SortableCard({ card }: { card: KanbanCard }) {
     <article
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`kanban-card${isDragging ? " kanban-card-dragging" : ""}${
+      className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
         card.isReturned
-          ? " kanban-card-returned"
+          ? " border-[color-mix(in_oklab,var(--destructive)_50%,var(--border)_50%)]"
           : card.hasDeficiency
-            ? " kanban-card-deficient"
+            ? " border-[color-mix(in_oklab,#f59e0b_50%,var(--border)_50%)]"
             : ""
       }`}
+      aria-label={`Drag case ${card.caseNumber}`}
+      draggable={false}
+      onDragStart={(event) => event.preventDefault()}
+      {...attributes}
+      {...listeners}
     >
-      <button
-        type="button"
-        className="kanban-drag-handle"
-        aria-label={`Drag case ${card.caseNumber}`}
-        {...attributes}
-        {...listeners}
+      <div
+        draggable={false}
+        onDragStart={(event) => event.preventDefault()}
+        className="grid min-w-0 gap-[0.4rem]"
       >
-        ≡
-      </button>
-      <Link href={`/cases/${card.caseId}`} className="kanban-card-link">
-        <div className="queue-card-top">
-          <span className="case-code">{card.caseNumber}</span>
-          <span className="case-state">{card.columnKey}</span>
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+            {card.caseNumber}
+          </span>
+          <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+            {card.columnKey}
+          </span>
         </div>
-        <strong>{card.patientName}</strong>
-        <p>{card.pendingAction}</p>
-        <div className="queue-meta">
+        <strong className="truncate">{card.patientName}</strong>
+        <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
+          {card.pendingAction}
+        </p>
+        <div className="mt-[0.62rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
           <span>{card.owner}</span>
           <span>{card.daysInStage}d in stage</span>
         </div>
-      </Link>
+      </div>
     </article>
   );
 }
@@ -111,14 +117,14 @@ function KanbanColumn({
   const { setNodeRef, isOver } = useDroppable({ id: `column:${columnKey}` });
 
   return (
-    <section className="kanban-column">
-      <header className="kanban-column-head">
+    <section className="grid self-start min-h-[220px] min-w-0 overflow-hidden rounded-[18px] border border-line bg-[color-mix(in_oklab,var(--card)_96%,black_4%)] shadow-[0_8px_22px_color-mix(in_oklab,black_7%,transparent_93%)]">
+      <header className="flex items-center justify-between border-b border-line bg-[color-mix(in_oklab,var(--muted)_45%,transparent_55%)] px-[0.8rem] py-[0.72rem]">
         <h3>{title}</h3>
         <span>{cards.length}</span>
       </header>
       <div
         ref={setNodeRef}
-        className={`kanban-column-body${isOver ? " kanban-column-over" : ""}`}
+        className={`m-[0.55rem] grid min-h-[170px] min-w-0 content-start gap-[0.55rem] rounded-[12px] bg-[color-mix(in_oklab,var(--background)_88%,transparent_12%)] p-[0.65rem]${isOver ? " shadow-[0_0_0_1px_var(--ring)]" : ""}`}
       >
         <SortableContext
           items={cards.map((card) => card.cardId)}
@@ -157,7 +163,17 @@ export function KanbanBoard({
   const [isSubmitting, startTransition] = useTransition();
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(MouseSensor, {
+      activationConstraint: {
+        distance: 10,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 150,
+        tolerance: 8,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -189,7 +205,8 @@ export function KanbanBoard({
       return overId.replace("column:", "") as KanbanColumnKey;
     }
     const overCard = cardsById[overId];
-    return overCard ? overCard.columnKey : null;
+    if (overCard) return overCard.columnKey;
+    return null;
   }
 
   function applyTransition(cardId: string, to: KanbanColumnKey) {
@@ -289,12 +306,16 @@ export function KanbanBoard({
         collisionDetection={closestCenter}
         onDragEnd={onDragEnd}
       >
-        <div className="kanban-tabs" role="tablist" aria-label="Kanban groups">
+        <div
+          className="mb-[0.85rem] flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Kanban groups"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={activeGroup === "all"}
-            className={`kanban-tab${activeGroup === "all" ? " kanban-tab-active" : ""}`}
+            className={`rounded-full border px-[0.8rem] py-[0.35rem] text-[0.82rem] ${activeGroup === "all" ? "border-foreground bg-foreground text-white" : "border-line bg-transparent text-foreground"}`}
             onClick={() => setActiveGroup("all")}
           >
             All
@@ -305,7 +326,7 @@ export function KanbanBoard({
               type="button"
               role="tab"
               aria-selected={activeGroup === group.key}
-              className={`kanban-tab${activeGroup === group.key ? " kanban-tab-active" : ""}`}
+              className={`rounded-full border px-[0.8rem] py-[0.35rem] text-[0.82rem] ${activeGroup === group.key ? "border-foreground bg-foreground text-white" : "border-line bg-transparent text-foreground"}`}
               onClick={() => setActiveGroup(group.key)}
             >
               {group.label}
@@ -313,13 +334,17 @@ export function KanbanBoard({
           ))}
         </div>
 
-        <div className="kanban-groups">
+        <div className="grid gap-4">
           {visibleGroups.map((group, index) => (
-            <div key={group.key} className="kanban-group-block">
-              {index > 0 && <hr className="kanban-group-separator" />}
-              <section className="kanban-group">
-                <h2>{group.label}</h2>
-                <div className="kanban-row">
+            <div key={group.key} className="grid gap-[0.6rem]">
+              {index > 0 && (
+                <hr className="mt-[0.4rem] mb-[0.8rem] h-[2px] w-full border-0 bg-line" />
+              )}
+              <section className="grid gap-[0.6rem]">
+                <h2 className="m-0 p-0 text-[0.9rem] tracking-[0.02em]">
+                  {group.label}
+                </h2>
+                <div className="grid grid-cols-3 items-start gap-[0.8rem]">
                   {grouped
                     .filter((column) => column.group === group.key)
                     .map((column) => (
@@ -392,7 +417,7 @@ export function KanbanBoard({
                   <Input name="date_transmitted" type="date" required />
                   <select
                     name="mode_of_transmittal"
-                    className="queue-filter-select"
+                    className="input-soft"
                     required
                   >
                     <option value="">Mode of transmittal</option>

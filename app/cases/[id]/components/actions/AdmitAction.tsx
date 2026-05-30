@@ -33,7 +33,7 @@ export function AdmitAction({ caseId, detail, user }: ActionProps) {
         Confirm Admission
       </button>
       {!canRun && (
-        <p className="action-hint">
+        <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
           {blockedReason(canRun, "WARD", user.role, "REGISTERED")}
         </p>
       )}
