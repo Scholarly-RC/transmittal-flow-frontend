@@ -31,6 +31,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
 import type { AuthUser } from "@/lib/api";
 import {
@@ -62,46 +70,74 @@ function SortableCard({ card }: { card: KanbanCard }) {
     isDragging,
   } = useSortable({ id: card.cardId });
 
+  function showTemporaryAction(label: string) {
+    toast(`Temporary action: ${label}`, {
+      description: `${card.caseNumber} (${card.patientName})`,
+    });
+  }
+
   return (
-    <article
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
-        card.isReturned
-          ? " border-[color-mix(in_oklab,var(--destructive)_50%,var(--border)_50%)]"
-          : card.hasDeficiency
-            ? " border-[color-mix(in_oklab,#f59e0b_50%,var(--border)_50%)]"
-            : ""
-      }`}
-      aria-label={`Drag case ${card.caseNumber}`}
-      draggable={false}
-      onDragStart={(event) => event.preventDefault()}
-      {...attributes}
-      {...listeners}
-    >
-      <div
-        draggable={false}
-        onDragStart={(event) => event.preventDefault()}
-        className="grid min-w-0 gap-[0.4rem]"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
-            {card.caseNumber}
-          </span>
-          <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
-            {card.columnKey}
-          </span>
-        </div>
-        <strong className="truncate">{card.patientName}</strong>
-        <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
-          {card.pendingAction}
-        </p>
-        <div className="mt-[0.62rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
-          <span>{card.owner}</span>
-          <span>{card.daysInStage}d in stage</span>
-        </div>
-      </div>
-    </article>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <article
+          ref={setNodeRef}
+          style={{ transform: CSS.Transform.toString(transform), transition }}
+          className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
+            card.isReturned
+              ? " border-[color-mix(in_oklab,var(--destructive)_50%,var(--border)_50%)]"
+              : card.hasDeficiency
+                ? " border-[color-mix(in_oklab,#f59e0b_50%,var(--border)_50%)]"
+                : ""
+          }`}
+          aria-label={`Drag case ${card.caseNumber}`}
+          draggable={false}
+          onDragStart={(event) => event.preventDefault()}
+          {...attributes}
+          {...listeners}
+        >
+          <div className="grid min-w-0 gap-[0.4rem]">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+                {card.caseNumber}
+              </span>
+              <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+                {card.columnKey}
+              </span>
+            </div>
+            <strong className="truncate">{card.patientName}</strong>
+            <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
+              {card.pendingAction}
+            </p>
+            <div className="mt-[0.62rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
+              <span>{card.owner}</span>
+              <span>{card.daysInStage}d in stage</span>
+            </div>
+          </div>
+        </article>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuLabel>Case actions (temporary)</ContextMenuLabel>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={() => showTemporaryAction("Open case")}>
+          Open case
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={() => showTemporaryAction("Assign owner")}>
+          Assign owner
+        </ContextMenuItem>
+        <ContextMenuItem
+          onSelect={() => showTemporaryAction("Mark as priority")}
+        >
+          Mark as priority
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          variant="destructive"
+          onSelect={() => showTemporaryAction("Remove from queue")}
+        >
+          Remove from queue
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

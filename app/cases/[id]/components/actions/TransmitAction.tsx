@@ -88,17 +88,15 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
           />
         </label>
         {uploadState === "uploading" && (
-          <p style={{ fontSize: "0.85rem", color: "var(--text-muted, #888)" }}>
-            Uploading&hellip;
-          </p>
+          <p className="text-[0.85rem] text-muted">Uploading&hellip;</p>
         )}
         {uploadState === "done" && uploadedFilename && (
-          <p style={{ fontSize: "0.85rem", color: "green" }}>
+          <p className="text-[0.85rem] text-[#355f42]">
             &#10003; {uploadedFilename}
           </p>
         )}
         {uploadState === "error" && uploadError && (
-          <p style={{ fontSize: "0.85rem", color: "red" }}>{uploadError}</p>
+          <p className="text-[0.85rem] text-[#7b2430]">{uploadError}</p>
         )}
 
         {documentId && (

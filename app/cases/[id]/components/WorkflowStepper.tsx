@@ -1,4 +1,20 @@
+import { cn } from "@/lib/utils";
 import { type CaseDetail, WORKFLOW_STAGES } from "../lib";
+
+function getWorkflowStageClass(isDone: boolean, isCurrent: boolean) {
+  return cn(
+    "workflow-stage-chip",
+    isDone && "workflow-stage-done",
+    isCurrent && "workflow-stage-current",
+  );
+}
+
+function getWorkflowStageLabelClass(isCurrent: boolean) {
+  return cn(
+    "font-mono text-[0.72rem] uppercase",
+    isCurrent ? "font-bold text-[#2f4529]" : "text-ink-soft",
+  );
+}
 
 export function WorkflowStepper({ detail }: { detail: CaseDetail }) {
   const normalizedMainStatus = WORKFLOW_STAGES.includes(
@@ -28,11 +44,9 @@ export function WorkflowStepper({ detail }: { detail: CaseDetail }) {
           return (
             <div
               key={stage}
-              className={`rounded-[10px] border border-line bg-[rgba(255,255,255,0.62)] px-[0.58rem] py-[0.46rem] ${isDone ? "border-[rgba(84,125,73,0.45)] bg-[rgba(217,236,209,0.72)]" : ""} ${isCurrent ? "border-[rgba(64,100,56,0.62)] bg-[rgba(201,228,191,0.88)]" : ""}`}
+              className={getWorkflowStageClass(isDone, isCurrent)}
             >
-              <span
-                className={`font-mono text-[0.72rem] uppercase ${isCurrent ? "font-bold text-[#2f4529]" : "text-ink-soft"}`}
-              >
+              <span className={getWorkflowStageLabelClass(isCurrent)}>
                 {stage}
               </span>
             </div>

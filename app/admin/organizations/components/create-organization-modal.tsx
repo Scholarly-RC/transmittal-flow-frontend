@@ -28,7 +28,7 @@ export function CreateOrganizationModal() {
         </AlertDialogHeader>
         <form
           action={createOrganizationAction}
-          className="grid gap-[0.45rem] rounded-[14px] border border-line bg-[rgba(255,255,255,0.75)] p-[0.75rem]"
+          className="form-card grid gap-[0.45rem]"
         >
           <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Organization Name

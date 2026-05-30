@@ -3,7 +3,7 @@ import type { CaseDetail } from "../lib";
 export function CaseHeader({ detail }: { detail: CaseDetail }) {
   return (
     <section className="relative grid grid-cols-[1.1fr_0.9fr] gap-6 overflow-hidden rounded-[30px] border border-line bg-[linear-gradient(135deg,rgba(255,249,240,0.95),rgba(247,237,221,0.85))] p-6 shadow-[var(--shadow)] animate-[revealUp_520ms_ease_both] max-[1080px]:grid-cols-1 max-[720px]:rounded-[22px]">
-      <div className="absolute right-[-6rem] bottom-[-6rem] h-56 w-56 rounded-full bg-[linear-gradient(135deg,rgba(201,109,69,0.18),rgba(217,164,65,0.12))]" />
+      <div className="hero-accent-orb" />
       <div>
         <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
           Case detail

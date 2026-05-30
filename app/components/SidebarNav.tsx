@@ -66,18 +66,10 @@ export function SidebarNav({
   const dashboardHref = isSuperadmin ? "/admin" : "/";
 
   const sidebarLinkClass = (isActive: boolean) =>
-    cn(
-      "inline-flex min-h-[2.45rem] items-center gap-[0.55rem] rounded-[10px] border border-line bg-panel-soft px-[0.62rem] py-[0.5rem] text-[0.86rem]",
-      isActive &&
-        "border-[rgba(88,115,79,0.42)] bg-[linear-gradient(135deg,rgba(88,115,79,0.18),rgba(217,164,65,0.22))]",
-    );
+    cn("sidebar-link", isActive && "sidebar-link-active");
 
   const sidebarSubLinkClass = (isActive: boolean) =>
-    cn(
-      "flex min-h-[2rem] w-full items-center rounded-[8px] border border-transparent px-[0.5rem] py-[0.35rem] text-[0.8rem] text-[color-mix(in_oklab,var(--foreground)_82%,black_18%)] hover:border-line hover:bg-[rgba(255,255,255,0.64)]",
-      isActive &&
-        "border-[rgba(88,115,79,0.42)] bg-[linear-gradient(135deg,rgba(88,115,79,0.12),rgba(217,164,65,0.14))]",
-    );
+    cn("sidebar-sublink", isActive && "sidebar-sublink-active");
 
   return (
     <aside className="sticky top-4 grid gap-3 rounded-[24px] border border-line bg-sidebar p-[0.85rem] shadow-[var(--shadow)] [backdrop-filter:blur(14px)] max-[1080px]:static">
@@ -190,10 +182,7 @@ export function SidebarNav({
 
       <div className="grid gap-2 border-t border-t-[var(--line)] pt-3 [border-top-style:dashed]">
         <form action={logoutAction}>
-          <button
-            type="submit"
-            className="inline-flex cursor-pointer items-center gap-[0.45rem] rounded-full border border-line bg-[rgba(255,255,255,0.75)] px-[0.8rem] py-[0.5rem] text-inherit hover:-translate-y-px"
-          >
+          <button type="submit" className="signout-button">
             Sign out
           </button>
         </form>

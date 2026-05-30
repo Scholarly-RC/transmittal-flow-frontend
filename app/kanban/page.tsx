@@ -5,7 +5,7 @@ import { QueryParamToast } from "@/components/query-param-toast";
 import { ApiError, getCurrentUser, getQueue } from "@/lib/api";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
-import { KanbanBoardClient } from "./components/KanbanBoardClient";
+import { KanbanPageView } from "./components/kanban-page-view";
 import { buildKanbanCards } from "./lib";
 
 export default async function KanbanPage() {
@@ -45,11 +45,7 @@ export default async function KanbanPage() {
           />
         </Suspense>
         <SidebarNav user={currentUser} activePage="kanban" />
-        <main className="w-full min-w-0 px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
-          <section className="mt-4">
-            <KanbanBoardClient user={currentUser} initialCards={cards} />
-          </section>
-        </main>
+        <KanbanPageView currentUser={currentUser} cards={cards} />
       </div>
     );
   } catch (error) {
