@@ -21,7 +21,7 @@ export function KanbanPageView({
   loadMore,
 }: KanbanPageViewProps) {
   return (
-    <main className="-mt-4 w-full min-w-0 px-0 pt-0 pb-[2.5rem] max-[1080px]:mt-0">
+    <main className="w-full min-w-0 px-0 pt-4 pb-[2.5rem] max-[1080px]:pt-0">
       <section>
         <KanbanBoardClient
           user={currentUser}

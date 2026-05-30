@@ -22,7 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CirclePlus } from "lucide-react";
-import { memo, useMemo, useState, useTransition } from "react";
+import { memo, useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   getCaseDetailForKanbanAction,
@@ -286,6 +286,13 @@ export function KanbanBoard({
   const [openCaseDetail, setOpenCaseDetail] = useState<CaseDetail | null>(null);
   const [isCaseDetailLoading, setIsCaseDetailLoading] = useState(false);
   const [caseDetailError, setCaseDetailError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCards(initialCards);
+    setActiveCardId(null);
+    setOverColumnKey(null);
+    setOverCardId(null);
+  }, [initialCards]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {

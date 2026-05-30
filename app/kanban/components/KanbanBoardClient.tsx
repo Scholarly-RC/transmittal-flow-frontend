@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { createCaseAction } from "@/app/actions/cases";
 import type { AuthUser } from "@/lib/api";
+import { debounce } from "@/lib/debounce";
 import type { KanbanCard } from "../types";
 
 const KanbanBoard = dynamic(
@@ -28,6 +30,9 @@ export function KanbanBoardClient({
   };
 }) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState(initialSearch);
+  const router = useRouter();
+  const pathname = usePathname();
   const canCreateCase =
     ["REGISTRATION", "BILLING", "MANAGEMENT"].includes(user.role) &&
     !user.is_superadmin;
@@ -38,6 +43,27 @@ export function KanbanBoardClient({
     transmittal: { total: 0, shown: 0, limit: 50 },
     monitoring: { total: 0, shown: 0, limit: 50 },
   };
+
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value: string) => {
+        const trimmed = value.trim();
+        router.replace(
+          trimmed
+            ? `${pathname}?search=${encodeURIComponent(trimmed)}`
+            : pathname,
+        );
+      }, 300),
+    [pathname, router],
+  );
+
+  useEffect(() => {
+    return () => debouncedSearch.cancel();
+  }, [debouncedSearch]);
+
+  useEffect(() => {
+    setSearch(initialSearch);
+  }, [initialSearch]);
 
   function buildLoadMoreHref(queue: (typeof queueKeys)[number]) {
     const params = new URLSearchParams();
@@ -71,27 +97,19 @@ export function KanbanBoardClient({
           </p>
         </div>
         <div className="flex flex-wrap items-end justify-end gap-2">
-          <form
-            action="/kanban"
-            method="get"
-            className="flex items-center gap-2"
-          >
+          <div className="flex items-center gap-2">
             <input
-              name="search"
-              defaultValue={initialSearch}
+              value={search}
+              onChange={(event) => {
+                const nextValue = event.target.value;
+                setSearch(nextValue);
+                debouncedSearch(nextValue);
+              }}
               placeholder="Search patient, case no., patient ID"
               className="h-[2.35rem] min-w-[260px] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] text-[0.9rem] text-[var(--foreground)]"
               aria-label="Search cases"
             />
-            <button type="submit" className="btn-secondary">
-              Search
-            </button>
-            {initialSearch ? (
-              <a href="/kanban" className="btn-secondary">
-                Clear
-              </a>
-            ) : null}
-          </form>
+          </div>
           {canCreateCase ? (
             <button
               type="button"
