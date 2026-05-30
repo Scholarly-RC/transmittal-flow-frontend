@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
+import { Button } from "@/components/ui/button";
 import type { AuthUser } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,8 @@ export type ActivePage =
   | "queues-monitoring"
   | "management"
   | "users"
-  | "organizations";
+  | "organizations"
+  | "requests";
 
 // Roles that can see each queue in nav
 const SHOWS_PREPARATION = [
@@ -171,13 +173,22 @@ export function SidebarNav({
             )}
           </>
         )}
+
+        {isManagement && (
+          <Link
+            href="/requests"
+            className={sidebarLinkClass(a(activePage, "requests"))}
+          >
+            Requests
+          </Link>
+        )}
       </nav>
 
       <div className="grid gap-2 border-t border-t-[var(--line)] pt-3 [border-top-style:dashed]">
         <form action={logoutAction}>
-          <button type="submit" className="signout-button">
+          <Button type="submit" variant="outline" className="signout-button">
             Sign out
-          </button>
+          </Button>
         </form>
       </div>
     </aside>

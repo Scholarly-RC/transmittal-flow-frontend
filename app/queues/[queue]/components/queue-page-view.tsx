@@ -2,6 +2,13 @@ import { Clock3 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { QueueResponse } from "@/lib/api";
 import { OWNER_OPTIONS, QUEUE_META, type QueueSlug, queueTone } from "../lib";
 
@@ -72,47 +79,61 @@ export function QueuePageView({
                   aria-label={`${queueMeta.title} search`}
                   className="h-[2.15rem] [grid-area:search]"
                 />
-                <select
-                  name="owner"
-                  defaultValue={filters.owner ?? ""}
-                  aria-label={`${queueMeta.title} owner`}
-                  className="queue-filter-select [grid-area:owner]"
-                >
-                  <option value="">All owners</option>
-                  {OWNER_OPTIONS.map((owner) => (
-                    <option key={owner} value={owner}>
-                      {owner}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  name="sort"
-                  defaultValue={filters.sort}
-                  aria-label={`${queueMeta.title} sort`}
-                  className="queue-filter-select [grid-area:sort]"
-                >
-                  <option value="days_in_stage">Days in stage</option>
-                  <option value="last_updated_at">Last updated</option>
-                </select>
-                <select
-                  name="order"
-                  defaultValue={filters.order}
-                  aria-label={`${queueMeta.title} order`}
-                  className="queue-filter-select [grid-area:order]"
-                >
-                  <option value="desc">Descending</option>
-                  <option value="asc">Ascending</option>
-                </select>
-                <select
-                  name="limit"
-                  defaultValue={String(filters.limit)}
-                  aria-label={`${queueMeta.title} limit`}
-                  className="queue-filter-select [grid-area:limit]"
-                >
-                  <option value="5">5 rows</option>
-                  <option value="8">8 rows</option>
-                  <option value="12">12 rows</option>
-                </select>
+                <Select name="owner" defaultValue={filters.owner ?? ""}>
+                  <SelectTrigger
+                    aria-label={`${queueMeta.title} owner`}
+                    className="queue-filter-select h-[2.15rem] w-full [grid-area:owner]"
+                  >
+                    <SelectValue placeholder="All owners" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All owners</SelectItem>
+                    {OWNER_OPTIONS.map((owner) => (
+                      <SelectItem key={owner} value={owner}>
+                        {owner}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select name="sort" defaultValue={filters.sort}>
+                  <SelectTrigger
+                    aria-label={`${queueMeta.title} sort`}
+                    className="queue-filter-select h-[2.15rem] w-full [grid-area:sort]"
+                  >
+                    <SelectValue placeholder="Sort" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="days_in_stage">Days in stage</SelectItem>
+                    <SelectItem value="last_updated_at">
+                      Last updated
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select name="order" defaultValue={filters.order}>
+                  <SelectTrigger
+                    aria-label={`${queueMeta.title} order`}
+                    className="queue-filter-select h-[2.15rem] w-full [grid-area:order]"
+                  >
+                    <SelectValue placeholder="Order" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="desc">Descending</SelectItem>
+                    <SelectItem value="asc">Ascending</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select name="limit" defaultValue={String(filters.limit)}>
+                  <SelectTrigger
+                    aria-label={`${queueMeta.title} limit`}
+                    className="queue-filter-select h-[2.15rem] w-full [grid-area:limit]"
+                  >
+                    <SelectValue placeholder="Rows" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5 rows</SelectItem>
+                    <SelectItem value="8">8 rows</SelectItem>
+                    <SelectItem value="12">12 rows</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex justify-end gap-[0.4rem] max-[720px]:grid max-[720px]:grid-cols-2">

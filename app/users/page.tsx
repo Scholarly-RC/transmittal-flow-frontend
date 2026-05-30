@@ -21,7 +21,7 @@ export default async function UsersPage() {
     const { items: users, total } = await getUsers(token);
 
     return (
-      <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+      <div className="grid w-full grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-4 pt-[1.2rem] pb-[2.5rem] max-[1080px]:grid-cols-1 max-[1080px]:px-2 max-[1080px]:pt-[0.85rem] max-[720px]:pt-[0.85rem]">
         <Suspense>
           <QueryParamToast
             queryKey="error"
@@ -53,7 +53,7 @@ export default async function UsersPage() {
 
     const message = error instanceof Error ? error.message : "Unknown error";
     return (
-      <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+      <main className="w-full px-4 pt-[1.4rem] pb-[2.5rem] max-[1080px]:px-2 max-[720px]:pt-[0.85rem]">
         <section className="hero-panel grid grid-cols-1 gap-6">
           <div className="hero-accent-orb" />
           <div className="flex items-start gap-4">

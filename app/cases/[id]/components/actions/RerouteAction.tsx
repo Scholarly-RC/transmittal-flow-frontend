@@ -1,4 +1,14 @@
 import { rerouteCaseAction } from "@/app/actions/cases";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { type ActionProps, canReroute, todayDateString } from "../../lib";
 
 export function RerouteAction({ caseId, detail, user }: ActionProps) {
@@ -12,32 +22,40 @@ export function RerouteAction({ caseId, detail, user }: ActionProps) {
       <h3>Return for Correction</h3>
       <p>Send this deficient or returned case back to the preparation team</p>
       <form action={rerouteCaseAction}>
-        <input type="hidden" name="case_id" value={caseId} />
-        <label>
+        <Input type="hidden" name="case_id" value={caseId} />
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Target Stage
-          <select name="target_sub_status" defaultValue="FOR SCANNING">
-            <option value="PBEF IN PROGRESS">PBEF Preparation</option>
-            <option value="FOR COMPLETENESS CHECK">Completeness Review</option>
-            <option value="FOR SCANNING">Scanning</option>
-            <option value="FOR FINAL REVIEW">Final Review</option>
-          </select>
-        </label>
-        <label>
+          <Select name="target_sub_status" defaultValue="FOR SCANNING">
+            <SelectTrigger className="input-soft h-[2.25rem] w-full">
+              <SelectValue placeholder="Target stage" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="PBEF IN PROGRESS">PBEF Preparation</SelectItem>
+              <SelectItem value="FOR COMPLETENESS CHECK">
+                Completeness Review
+              </SelectItem>
+              <SelectItem value="FOR SCANNING">Scanning</SelectItem>
+              <SelectItem value="FOR FINAL REVIEW">Final Review</SelectItem>
+            </SelectContent>
+          </Select>
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Action Date
-          <input
+          <Input
             type="date"
             name="action_date"
             defaultValue={todayDateString()}
             required
+            className="input-soft"
           />
-        </label>
-        <label>
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Reroute Reason
-          <input name="reroute_reason" required />
-        </label>
-        <button type="submit" disabled={!canRun}>
+          <Input name="reroute_reason" required className="input-soft" />
+        </Label>
+        <Button type="submit" disabled={!canRun} className="btn-primary">
           Return for Correction
-        </button>
+        </Button>
       </form>
       {!canRun && (
         <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">

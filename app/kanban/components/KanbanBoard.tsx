@@ -26,8 +26,9 @@ import { memo, useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   getCaseDetailForKanbanAction,
-  transitionCaseOnKanbanAction,
+  transitionCaseOnKanbanActionV2,
 } from "@/app/actions/kanban";
+import { ConfirmationModal } from "@/components/confirmation-modal";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -46,6 +47,15 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import type { AuthUser, CaseDetail } from "@/lib/api";
 import {
   buildTransitionPayload,
@@ -98,10 +108,14 @@ const SortableCard = memo(function SortableCard({
   card,
   onOpenCase,
   onStatusClick,
+  onRequestRollback,
+  canRequestRollback,
 }: {
   card: KanbanCard;
   onOpenCase: (card: KanbanCard) => void;
   onStatusClick: (card: KanbanCard) => void;
+  onRequestRollback: (card: KanbanCard) => void;
+  canRequestRollback: boolean;
 }) {
   const {
     attributes,
@@ -153,6 +167,11 @@ const SortableCard = memo(function SortableCard({
             <p className="text-[0.78rem] text-muted">
               Last updated: {formatLastUpdated(card.source.last_updated_at)}
             </p>
+            {card.hasPendingRollbackRequest && (
+              <p className="inline-flex w-fit rounded-full border border-line bg-panel-soft px-[0.45rem] py-[0.15rem] font-mono text-[0.68rem] tracking-[0.04em] uppercase">
+                Rollback Pending
+              </p>
+            )}
             <div className="mt-[0.45rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
               <span>{card.owner}</span>
               <span>{card.daysInStage}d in stage</span>
@@ -175,6 +194,13 @@ const SortableCard = memo(function SortableCard({
         >
           Status
         </ContextMenuItem>
+        <ContextMenuItem
+          disabled={!canRequestRollback}
+          className="cursor-pointer transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] hover:text-foreground data-[highlighted]:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] data-[highlighted]:text-foreground"
+          onSelect={() => onRequestRollback(card)}
+        >
+          Request rollback
+        </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   );
@@ -189,6 +215,8 @@ function KanbanColumn({
   dropBeforeCardId = null,
   onOpenCase,
   onStatusClick,
+  onRequestRollback,
+  canRequestRollback,
 }: {
   title: string;
   columnKey: KanbanColumnKey;
@@ -198,6 +226,8 @@ function KanbanColumn({
   dropBeforeCardId?: string | null;
   onOpenCase: (card: KanbanCard) => void;
   onStatusClick: (card: KanbanCard) => void;
+  onRequestRollback: (card: KanbanCard) => void;
+  canRequestRollback: (card: KanbanCard) => boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${columnKey}` });
   const cardIds = useMemo(() => cards.map((card) => card.cardId), [cards]);
@@ -243,6 +273,8 @@ function KanbanColumn({
                 card={card}
                 onOpenCase={onOpenCase}
                 onStatusClick={onStatusClick}
+                onRequestRollback={onRequestRollback}
+                canRequestRollback={canRequestRollback(card)}
               />
             </div>
           ))}
@@ -282,7 +314,10 @@ export function KanbanBoard({
   const [pendingTransition, setPendingTransition] =
     useState<PendingTransition | null>(null);
   const [isSubmitting, startTransition] = useTransition();
+  const [isRollbackSubmitting, startRollbackTransition] = useTransition();
   const [openCaseCard, setOpenCaseCard] = useState<KanbanCard | null>(null);
+  const [rollbackCard, setRollbackCard] = useState<KanbanCard | null>(null);
+  const [rollbackReason, setRollbackReason] = useState("");
   const [openCaseDetail, setOpenCaseDetail] = useState<CaseDetail | null>(null);
   const [isCaseDetailLoading, setIsCaseDetailLoading] = useState(false);
   const [caseDetailError, setCaseDetailError] = useState<string | null>(null);
@@ -353,7 +388,7 @@ export function KanbanBoard({
     transition: PendingTransition,
     payload: Record<string, string>,
   ) {
-    const result = await transitionCaseOnKanbanAction(
+    const result = await transitionCaseOnKanbanActionV2(
       transition.card.caseId,
       transition.from,
       transition.to,
@@ -454,6 +489,89 @@ export function KanbanBoard({
     });
   }
 
+  function rollbackTarget(card: KanbanCard): "REGISTERED" | "IN-HOUSE" | null {
+    if (card.columnKey === "IN-HOUSE") return "REGISTERED";
+    if (card.columnKey === "DISCHARGED") return "IN-HOUSE";
+    return null;
+  }
+
+  function canRequestRollback(card: KanbanCard): boolean {
+    if (!rollbackTarget(card)) return false;
+    return [
+      "REGISTRATION",
+      "WARD",
+      "BILLING",
+      "CLAIMS",
+      "CLAIMS_SUPERVISOR",
+      "LIAISON",
+      "MONITORING",
+    ].includes(user.role);
+  }
+
+  function openRollbackConfirmation(card: KanbanCard) {
+    if (!canRequestRollback(card)) {
+      toast.error("Rollback unavailable", {
+        description:
+          "This card or your role is not eligible for rollback requests.",
+      });
+      return;
+    }
+    setRollbackReason("");
+    setRollbackCard(card);
+  }
+
+  function submitRollbackRequest() {
+    if (!rollbackCard) return;
+    const target = rollbackTarget(rollbackCard);
+    if (!target) return;
+    const reason = rollbackReason.trim();
+    if (reason.length < 10) {
+      toast.error("Reason required", {
+        description:
+          "Please provide at least 10 characters for rollback reason.",
+      });
+      return;
+    }
+    startRollbackTransition(() => {
+      void fetch("/api/rollback-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: rollbackCard.caseId,
+          fromStatus: rollbackCard.columnKey,
+          reason,
+        }),
+      })
+        .then(async (response) => {
+          const data = (await response.json()) as {
+            ok: boolean;
+            message: string;
+          };
+          if (!response.ok || !data.ok) {
+            toast.error("Request failed", {
+              description: data.message || "Unable to submit rollback request.",
+            });
+            return;
+          }
+          setCards((prev) =>
+            prev.map((item) =>
+              item.caseId === rollbackCard.caseId
+                ? { ...item, hasPendingRollbackRequest: true }
+                : item,
+            ),
+          );
+          toast.success("Rollback requested", { description: data.message });
+          setRollbackReason("");
+          setRollbackCard(null);
+        })
+        .catch(() => {
+          toast.error("Request failed", {
+            description: "Unable to submit rollback request.",
+          });
+        });
+    });
+  }
+
   function closeCaseModal() {
     setOpenCaseCard(null);
     setOpenCaseDetail(null);
@@ -503,26 +621,28 @@ export function KanbanBoard({
           role="tablist"
           aria-label="Kanban groups"
         >
-          <button
+          <Button
             type="button"
             role="tab"
             aria-selected={activeGroup === "all"}
+            variant="outline"
             className={`rounded-full border px-[0.8rem] py-[0.35rem] text-[0.82rem] ${activeGroup === "all" ? "border-foreground bg-foreground text-white" : "border-line bg-transparent text-foreground"}`}
             onClick={() => setActiveGroup("all")}
           >
             All
-          </button>
+          </Button>
           {KANBAN_GROUPS.map((group) => (
-            <button
+            <Button
               key={group.key}
               type="button"
               role="tab"
               aria-selected={activeGroup === group.key}
+              variant="outline"
               className={`rounded-full border px-[0.8rem] py-[0.35rem] text-[0.82rem] ${activeGroup === group.key ? "border-foreground bg-foreground text-white" : "border-line bg-transparent text-foreground"}`}
               onClick={() => setActiveGroup(group.key)}
             >
               {group.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -556,6 +676,8 @@ export function KanbanBoard({
                         }
                         onOpenCase={openCase}
                         onStatusClick={showStatus}
+                        onRequestRollback={openRollbackConfirmation}
+                        canRequestRollback={canRequestRollback}
                       />
                     ))}
                 </div>
@@ -663,16 +785,16 @@ export function KanbanBoard({
                 "transmit" && (
                 <>
                   <Input name="date_transmitted" type="date" required />
-                  <select
-                    name="mode_of_transmittal"
-                    className="input-soft"
-                    required
-                  >
-                    <option value="">Mode of transmittal</option>
-                    <option value="eClaims">eClaims</option>
-                    <option value="Physical">Physical</option>
-                    <option value="Both">Both</option>
-                  </select>
+                  <Select name="mode_of_transmittal" required>
+                    <SelectTrigger className="input-soft h-9 w-full">
+                      <SelectValue placeholder="Mode of transmittal" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="eClaims">eClaims</SelectItem>
+                      <SelectItem value="Physical">Physical</SelectItem>
+                      <SelectItem value="Both">Both</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <Input
                     name="philhealth_branch"
                     placeholder="PhilHealth branch"
@@ -755,6 +877,47 @@ export function KanbanBoard({
         </AlertDialogContent>
       </AlertDialog>
 
+      <ConfirmationModal
+        open={Boolean(rollbackCard)}
+        onOpenChange={(open) => !open && setRollbackCard(null)}
+        title={
+          rollbackCard
+            ? `Request rollback for ${rollbackCard.caseNumber}?`
+            : "Request rollback?"
+        }
+        description={
+          rollbackCard
+            ? `This will submit a rollback request for ${rollbackCard.patientName} (${rollbackCard.columnKey} -> ${rollbackTarget(rollbackCard)}).`
+            : undefined
+        }
+        confirmText="Submit request"
+        confirmVariant="default"
+        confirmClassName="btn-primary min-w-[9.5rem]"
+        isConfirming={isRollbackSubmitting}
+        confirmDisabled={rollbackReason.trim().length < 10}
+        onConfirm={submitRollbackRequest}
+      >
+        <div className="rounded-[12px] border border-line bg-panel-muted p-[0.65rem]">
+          <Label className="grid gap-[0.35rem]">
+            <span className="font-mono text-[0.72rem] tracking-[0.04em] text-muted uppercase">
+              Reason (required)
+            </span>
+            <Textarea
+              value={rollbackReason}
+              onChange={(event) => setRollbackReason(event.target.value)}
+              placeholder="Explain why this case should be rolled back."
+              minLength={10}
+              required
+              rows={4}
+              className="input-soft min-h-[6.2rem] bg-white"
+            />
+            <span className="text-[0.78rem] text-muted">
+              Minimum 10 characters. This will be reviewed by management.
+            </span>
+          </Label>
+        </div>
+      </ConfirmationModal>
+
       {openCaseCard ? (
         <div
           className="fixed inset-0 z-80 block bg-[rgba(22,18,13,0.58)] p-0 [backdrop-filter:blur(5px)]"
@@ -773,13 +936,14 @@ export function KanbanBoard({
                 </h1>
                 <p className="text-ink-soft">{openCaseCard.caseNumber}</p>
               </div>
-              <button
+              <Button
                 type="button"
                 className="btn-secondary"
+                variant="outline"
                 onClick={closeCaseModal}
               >
                 Close
-              </button>
+              </Button>
             </div>
 
             {isCaseDetailLoading ? (

@@ -1,4 +1,7 @@
 import { admitCaseAction } from "@/app/actions/cases";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   type ActionProps,
   blockedReason,
@@ -16,22 +19,23 @@ export function AdmitAction({ caseId, detail, user }: ActionProps) {
     >
       <h3>Admit Patient</h3>
       <p>Record this patient&apos;s admission to the ward</p>
-      <input type="hidden" name="case_id" value={caseId} />
-      <label>
+      <Input type="hidden" name="case_id" value={caseId} />
+      <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
         Action Date
-        <input
+        <Input
           type="date"
           name="action_date"
           defaultValue={todayDateString()}
+          className="input-soft"
         />
-      </label>
-      <label>
+      </Label>
+      <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
         Remarks
-        <input name="remarks" />
-      </label>
-      <button type="submit" disabled={!canRun}>
+        <Input name="remarks" className="input-soft" />
+      </Label>
+      <Button type="submit" disabled={!canRun} className="btn-primary">
         Confirm Admission
-      </button>
+      </Button>
       {!canRun && (
         <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
           {blockedReason(canRun, "WARD", user.role, "REGISTERED")}

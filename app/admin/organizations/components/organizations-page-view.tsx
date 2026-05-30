@@ -1,3 +1,11 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { Organization } from "@/lib/api";
 import { BootstrapAdminForOrgModal } from "./bootstrap-admin-for-org-modal";
 import { CreateOrganizationModal } from "./create-organization-modal";
@@ -59,38 +67,38 @@ export function OrganizationsPageView({
         </div>
 
         <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+          <Table className="w-full border-collapse">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Name
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Status
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Created
-                </th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {organizations.length === 0 && (
-                <tr>
-                  <td
+                <TableRow>
+                  <TableCell
                     colSpan={4}
                     className="px-[0.64rem] py-[1.1rem] text-center text-muted"
                   >
                     No organizations found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
               {organizations.map((organization) => (
-                <tr key={organization.id}>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                <TableRow key={organization.id}>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <strong>{organization.name}</strong>
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <span
                       style={{
                         color: organization.is_active ? "#355f42" : "#7b2430",
@@ -100,11 +108,11 @@ export function OrganizationsPageView({
                     >
                       {organization.is_active ? "Active" : "Inactive"}
                     </span>
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
                     {formatDate(organization.created_at)}
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     {organization.is_active ? (
                       <div className="flex gap-2">
                         <BootstrapAdminForOrgModal
@@ -119,11 +127,11 @@ export function OrganizationsPageView({
                     ) : (
                       <span className="text-[0.84rem] text-muted">—</span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </main>

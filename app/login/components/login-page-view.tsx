@@ -1,5 +1,8 @@
 import { loginAction } from "@/app/actions/auth";
 import { QueryParamToast } from "@/components/query-param-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function LoginPageView() {
   return (
@@ -23,13 +26,13 @@ export function LoginPageView() {
           action={loginAction}
           className="grid gap-[0.55rem] rounded-[22px] border border-line bg-panel-muted p-4"
         >
-          <label
+          <Label
             htmlFor="username"
             className="font-mono text-[0.8rem] text-muted uppercase"
           >
             Username
-          </label>
-          <input
+          </Label>
+          <Input
             id="username"
             name="username"
             autoComplete="username"
@@ -37,13 +40,13 @@ export function LoginPageView() {
             className="h-[2.65rem] rounded-[12px] border border-line bg-panel-input px-3"
           />
 
-          <label
+          <Label
             htmlFor="password"
             className="font-mono text-[0.8rem] text-muted uppercase"
           >
             Password
-          </label>
-          <input
+          </Label>
+          <Input
             id="password"
             name="password"
             type="password"
@@ -52,12 +55,13 @@ export function LoginPageView() {
             className="h-[2.65rem] rounded-[12px] border border-line bg-panel-input px-3"
           />
 
-          <button
+          <Button
             type="submit"
+            variant="default"
             className="mt-2 h-[2.7rem] cursor-pointer rounded-[12px] border border-success-border bg-[linear-gradient(135deg,#4f6b46,#6b885f)] font-semibold text-white"
           >
             Sign In
-          </button>
+          </Button>
         </form>
       </section>
     </main>

@@ -10,6 +10,7 @@ import {
   canMonitoringUpdate,
   canPbefComplete,
   canPbefStart,
+  canRequestRollback,
   canReroute,
   canScanningComplete,
   canScanningStart,
@@ -24,6 +25,7 @@ import { FinalReviewStartAction } from "./actions/FinalReviewStartAction";
 import { MonitoringUpdateAction } from "./actions/MonitoringUpdateAction";
 import { PbefCompleteAction } from "./actions/PbefCompleteAction";
 import { PbefStartAction } from "./actions/PbefStartAction";
+import { RequestRollbackAction } from "./actions/RequestRollbackAction";
 import { RerouteAction } from "./actions/RerouteAction";
 import { ScanningCompleteAction } from "./actions/ScanningCompleteAction";
 import { ScanningStartAction } from "./actions/ScanningStartAction";
@@ -77,6 +79,11 @@ const ACTIONS: { check: Check; name: string; Component: ActionComp }[] = [
     Component: MonitoringUpdateAction,
   },
   { check: canReroute, name: "reroute", Component: RerouteAction },
+  {
+    check: canRequestRollback,
+    name: "request-rollback",
+    Component: RequestRollbackAction,
+  },
   { check: canClose, name: "close", Component: CloseAction },
 ];
 

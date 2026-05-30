@@ -7,6 +7,7 @@ import {
   closeCase,
   completenessCheckCase,
   createCase,
+  createRollbackRequest,
   dischargeCase,
   finalReviewReadyCase,
   finalReviewStartCase,
@@ -499,4 +500,34 @@ export async function closeCaseAction(formData: FormData) {
   }
 
   redirectCaseNotice(caseId, "Case marked as CLOSED.");
+}
+
+export async function requestRollbackAction(formData: FormData) {
+  const token = await requireToken();
+  const caseId = String(formData.get("case_id") ?? "").trim();
+  const toMainStatus = String(formData.get("to_main_status") ?? "").trim();
+  const reason = String(formData.get("rollback_reason") ?? "").trim();
+  if (!caseId) {
+    redirect(withMessage("/", "error", "Missing case id."));
+  }
+  if (!toMainStatus || !reason) {
+    redirectCaseError(caseId, "Rollback target and reason are required.");
+  }
+
+  try {
+    await createRollbackRequest(caseId, token, {
+      to_main_status: toMainStatus,
+      reason,
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      redirectCaseError(caseId, error.message);
+    }
+    redirectCaseError(caseId, "Unable to submit rollback request.");
+  }
+
+  redirectCaseNotice(
+    caseId,
+    "Rollback request submitted for supervisor review.",
+  );
 }

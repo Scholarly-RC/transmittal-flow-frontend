@@ -10,14 +10,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function CreateOrganizationModal() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className="btn-primary">
+        <Button type="button" className="btn-primary">
           Create Organization
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -30,25 +33,25 @@ export function CreateOrganizationModal() {
           action={createOrganizationAction}
           className="form-card grid gap-[0.45rem]"
         >
-          <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+          <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Organization Name
-            <input
+            <Input
               name="name"
               required
               minLength={2}
               placeholder="e.g. North District Hospital"
               className="input-soft"
             />
-          </label>
+          </Label>
           <div className="mt-1 flex justify-end gap-2">
             <AlertDialogCancel asChild>
-              <button type="button" className="btn-secondary">
+              <Button type="button" variant="outline" className="btn-secondary">
                 Cancel
-              </button>
+              </Button>
             </AlertDialogCancel>
-            <button type="submit" className="btn-primary">
+            <Button type="submit" className="btn-primary">
               Create
-            </button>
+            </Button>
           </div>
         </form>
       </AlertDialogContent>

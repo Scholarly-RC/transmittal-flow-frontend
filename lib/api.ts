@@ -67,6 +67,7 @@ export type QueueItem = {
   last_updated_at: string;
   days_in_stage: number;
   has_deficiency_flag: boolean;
+  has_pending_rollback_request: boolean;
   pending_action: string;
   is_deficient: boolean;
   is_returned: boolean;
@@ -206,7 +207,34 @@ export type CaseDetail = {
     assigned_owner: string;
     recommended_action: string;
   };
+  rollback_requests: RollbackRequest[];
   history: HistoryEntry[];
+};
+
+export type RollbackRequest = {
+  id: string;
+  organization_id: string;
+  case_id: string;
+  from_main_status: string;
+  from_sub_status: string | null;
+  to_main_status: string;
+  to_sub_status: string | null;
+  reason: string;
+  requested_by_user_id: string;
+  requested_by_role: string;
+  requested_at: string;
+  decision: "PENDING" | "APPROVED" | "REJECTED";
+  decided_by_user_id: string | null;
+  decided_by_role: string | null;
+  decided_at: string | null;
+  decision_notes: string | null;
+};
+
+export type RollbackRequestListResponse = {
+  items: RollbackRequest[];
+  total: number;
+  limit: number;
+  offset: number;
 };
 
 export type ManagementAgingBucket = {
@@ -743,6 +771,64 @@ export async function closeCase(
     token,
     body: payload,
   });
+}
+
+export async function createRollbackRequest(
+  caseId: string,
+  token: string,
+  payload: { to_main_status: string; to_sub_status?: string; reason: string },
+) {
+  return requestJson<RollbackRequest>(`/cases/${caseId}/rollback-requests`, {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}
+
+export async function listRollbackRequests(
+  token: string,
+  params: {
+    decision?: "PENDING" | "APPROVED" | "REJECTED";
+    case_id?: string;
+  } = {},
+) {
+  return requestJson<RollbackRequestListResponse>("/rollback-requests", {
+    token,
+    query: {
+      decision: params.decision,
+      case_id: params.case_id,
+    },
+  });
+}
+
+export async function approveRollbackRequest(
+  requestId: string,
+  token: string,
+  payload: { decision_notes?: string },
+) {
+  return requestJson<RollbackRequest>(
+    `/rollback-requests/${requestId}/approve`,
+    {
+      method: "POST",
+      token,
+      body: payload,
+    },
+  );
+}
+
+export async function rejectRollbackRequest(
+  requestId: string,
+  token: string,
+  payload: { decision_notes?: string },
+) {
+  return requestJson<RollbackRequest>(
+    `/rollback-requests/${requestId}/reject`,
+    {
+      method: "POST",
+      token,
+      body: payload,
+    },
+  );
 }
 
 export async function getManagementAging(token: string) {

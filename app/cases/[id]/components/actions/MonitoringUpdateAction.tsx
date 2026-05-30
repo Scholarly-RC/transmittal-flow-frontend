@@ -1,4 +1,14 @@
 import { monitoringUpdateCaseAction } from "@/app/actions/cases";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   type ActionProps,
   blockedReason,
@@ -16,39 +26,47 @@ export function MonitoringUpdateAction({ caseId, detail, user }: ActionProps) {
       <h3>Update PhilHealth Status</h3>
       <p>Record the current processing status received from PhilHealth</p>
       <form action={monitoringUpdateCaseAction}>
-        <input type="hidden" name="case_id" value={caseId} />
-        <label>
+        <Input type="hidden" name="case_id" value={caseId} />
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Monitoring Status
-          <select name="monitoring_status" defaultValue="RECEIVED BY PHIC">
-            <option value="RECEIVED BY PHIC">Received by PhilHealth</option>
-            <option value="IN PROCESS">In Process</option>
-            <option value="RETURNED / WITH DEFICIENCY">
-              Returned — With Deficiency
-            </option>
-            <option value="APPROVED">Approved</option>
-            <option value="PAID / COLLECTED">Paid / Collected</option>
-          </select>
-        </label>
-        <label>
+          <Select name="monitoring_status" defaultValue="RECEIVED BY PHIC">
+            <SelectTrigger className="input-soft h-[2.25rem] w-full">
+              <SelectValue placeholder="Monitoring status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="RECEIVED BY PHIC">
+                Received by PhilHealth
+              </SelectItem>
+              <SelectItem value="IN PROCESS">In Process</SelectItem>
+              <SelectItem value="RETURNED / WITH DEFICIENCY">
+                Returned — With Deficiency
+              </SelectItem>
+              <SelectItem value="APPROVED">Approved</SelectItem>
+              <SelectItem value="PAID / COLLECTED">Paid / Collected</SelectItem>
+            </SelectContent>
+          </Select>
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Action Date
-          <input
+          <Input
             type="date"
             name="action_date"
             defaultValue={todayDateString()}
             required
+            className="input-soft"
           />
-        </label>
-        <label>
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Monitoring Remarks
-          <input name="remarks" />
-        </label>
-        <label>
+          <Input name="remarks" className="input-soft" />
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Payment Reference
-          <input name="payment_reference" />
-        </label>
-        <button type="submit" disabled={!canRun}>
+          <Input name="payment_reference" className="input-soft" />
+        </Label>
+        <Button type="submit" disabled={!canRun} className="btn-primary">
           Save Status Update
-        </button>
+        </Button>
       </form>
       {!canRun && (
         <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">

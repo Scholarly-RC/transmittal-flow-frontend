@@ -1,4 +1,7 @@
 import { finalReviewStartCaseAction } from "@/app/actions/cases";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   type ActionProps,
   blockedReason,
@@ -16,22 +19,23 @@ export function FinalReviewStartAction({ caseId, detail, user }: ActionProps) {
     >
       <h3>Begin Final Review</h3>
       <p>Start the final pre-transmittal review of scanned documents</p>
-      <input type="hidden" name="case_id" value={caseId} />
-      <label>
+      <Input type="hidden" name="case_id" value={caseId} />
+      <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
         Action Date
-        <input
+        <Input
           type="date"
           name="action_date"
           defaultValue={todayDateString()}
+          className="input-soft"
         />
-      </label>
-      <label>
+      </Label>
+      <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
         Remarks
-        <input name="remarks" />
-      </label>
-      <button type="submit" disabled={!canRun}>
+        <Input name="remarks" className="input-soft" />
+      </Label>
+      <Button type="submit" disabled={!canRun} className="btn-primary">
         Start Final Review
-      </button>
+      </Button>
       {!canRun && (
         <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
           {blockedReason(canRun, "CLAIMS_SUPERVISOR", user.role, "SCANNED")}

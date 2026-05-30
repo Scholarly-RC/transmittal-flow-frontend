@@ -95,6 +95,7 @@ export function buildKanbanCards(items: QueueItem[]): KanbanCard[] {
       daysInStage: item.days_in_stage,
       hasDeficiency: item.has_deficiency_flag || item.is_deficient,
       isReturned: item.is_returned,
+      hasPendingRollbackRequest: item.has_pending_rollback_request,
       columnKey,
       source: item,
     });

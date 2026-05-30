@@ -1,4 +1,12 @@
 import Link from "next/link";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { ManagementAging, ManagementSummary, QueueItem } from "@/lib/api";
 
 type StuckCase = QueueItem & {
@@ -241,88 +249,88 @@ export function ManagementPageView({
         </div>
 
         <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+          <Table className="w-full border-collapse">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Case No.
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Patient
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Status
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Queue
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Days in Stage
-                </th>
-                <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Pending Action
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {stuckCases.length === 0 && (
-                <tr>
-                  <td
+                <TableRow>
+                  <TableCell
                     colSpan={6}
                     className="px-[0.64rem] py-[1.1rem] text-center text-muted"
                   >
                     No cases found.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
               {stuckCases.map((item) => (
-                <tr key={item.id}>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                <TableRow key={item.id}>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <Link
                       href={`/cases/${item.case_id}`}
                       className="inline-flex items-center gap-[0.35rem] font-semibold text-accent-clay"
                     >
                       {item.case_number}
                     </Link>
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <div className="table-patient">
                       <strong>{item.patient_name}</strong>
                       <span className="text-[0.78rem] text-muted">
                         {item.ward_unit}
                       </span>
                     </div>
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <span
                       className="font-mono text-[0.73rem] tracking-[0.03em] uppercase"
                       style={{ color: getStatusColor(item) }}
                     >
                       {item.sub_status ?? item.main_status}
                     </span>
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
                     {QUEUE_LABELS[item.queueName]}
-                  </td>
-                  <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <strong
                       style={{ color: getStageAgeColor(item.days_in_stage) }}
                     >
                       {item.days_in_stage}d
                     </strong>
-                  </td>
-                  <td
+                  </TableCell>
+                  <TableCell
                     className="border-b border-line px-[0.64rem] py-[0.7rem] text-left"
                     style={{ color: "var(--ink-soft)" }}
                   >
                     <span className="text-[0.84rem]">
                       {item.pending_action}
                     </span>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </main>

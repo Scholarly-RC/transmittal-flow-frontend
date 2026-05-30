@@ -3,6 +3,16 @@
 import { useState } from "react";
 import { transmitCaseAction } from "@/app/actions/cases";
 import { uploadDocumentAction } from "@/app/actions/documents";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { type ActionProps, canTransmit, todayDateString } from "../../lib";
 
 export function TransmitAction({ caseId, detail, user }: ActionProps) {
@@ -48,45 +58,52 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
       <h3>Record Transmittal</h3>
       <p>Record the submission of this case to PhilHealth</p>
       <form action={transmitCaseAction}>
-        <input type="hidden" name="case_id" value={caseId} />
-        <label>
+        <Input type="hidden" name="case_id" value={caseId} />
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Date Transmitted
-          <input
+          <Input
             type="date"
             name="date_transmitted"
             defaultValue={todayDateString()}
             required
+            className="input-soft"
           />
-        </label>
-        <label>
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Mode of Transmittal
-          <select name="mode_of_transmittal" defaultValue="eClaims">
-            <option value="eClaims">eClaims</option>
-            <option value="Physical">Physical</option>
-            <option value="Both">Both</option>
-          </select>
-        </label>
-        <label>
+          <Select name="mode_of_transmittal" defaultValue="eClaims">
+            <SelectTrigger className="input-soft h-[2.25rem] w-full">
+              <SelectValue placeholder="Mode of transmittal" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="eClaims">eClaims</SelectItem>
+              <SelectItem value="Physical">Physical</SelectItem>
+              <SelectItem value="Both">Both</SelectItem>
+            </SelectContent>
+          </Select>
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           PhilHealth Branch
-          <input name="philhealth_branch" required />
-        </label>
-        <label>
+          <Input name="philhealth_branch" required className="input-soft" />
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Reference Number
-          <input name="reference_number" required />
-        </label>
-        <label>
+          <Input name="reference_number" required className="input-soft" />
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Acknowledgement Details
-          <input name="acknowledgement_details" />
-        </label>
+          <Input name="acknowledgement_details" className="input-soft" />
+        </Label>
 
-        <label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Proof of Transmittal (File)
-          <input
+          <Input
             type="file"
             accept=".pdf,.jpg,.jpeg,.png"
             onChange={handleFileChange}
+            className="input-soft"
           />
-        </label>
+        </Label>
         {uploadState === "uploading" && (
           <p className="text-[0.85rem] text-muted">Uploading&hellip;</p>
         )}
@@ -100,30 +117,35 @@ export function TransmitAction({ caseId, detail, user }: ActionProps) {
         )}
 
         {documentId && (
-          <input type="hidden" name="document_id" value={documentId} />
+          <Input type="hidden" name="document_id" value={documentId} />
         )}
 
         {!documentId && (
-          <label>
+          <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Proof of Transmittal (Text)
-            <input
+            <Input
               name="proof_of_transmittal"
               placeholder="Or enter reference text if no file"
+              className="input-soft"
             />
-          </label>
+          </Label>
         )}
 
-        <label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Transmitted By
-          <input name="transmitted_by" required />
-        </label>
-        <label>
+          <Input name="transmitted_by" required className="input-soft" />
+        </Label>
+        <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
           Remarks
-          <input name="remarks" />
-        </label>
-        <button type="submit" disabled={!canRun || uploadState === "uploading"}>
+          <Input name="remarks" className="input-soft" />
+        </Label>
+        <Button
+          type="submit"
+          className="btn-primary"
+          disabled={!canRun || uploadState === "uploading"}
+        >
           Record Transmittal
-        </button>
+        </Button>
       </form>
       {!canRun && (
         <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">

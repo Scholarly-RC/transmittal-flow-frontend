@@ -7,6 +7,7 @@ import {
   admitCase,
   closeCase,
   completenessCheckCase,
+  createRollbackRequest,
   dischargeCase,
   finalReviewReadyCase,
   finalReviewStartCase,
@@ -33,7 +34,15 @@ function optional(value: string | undefined) {
   return normalized ? normalized : undefined;
 }
 
-export async function transitionCaseOnKanbanAction(
+function normalizeStatusKey(value: string) {
+  return value
+    .trim()
+    .replace(/[‐‑–—]/g, "-")
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+}
+
+export async function transitionCaseOnKanbanActionV2(
   caseId: string,
   from: string,
   to: string,
@@ -41,9 +50,11 @@ export async function transitionCaseOnKanbanAction(
 ): Promise<KanbanTransitionResult> {
   const token = await getAccessToken();
   if (!token) return { ok: false, message: "Session expired. Sign in again." };
+  const fromStatus = normalizeStatusKey(from);
+  const toStatus = normalizeStatusKey(to);
 
   try {
-    if (from === "REGISTERED" && to === "IN-HOUSE") {
+    if (fromStatus === "REGISTERED" && toStatus === "IN-HOUSE") {
       await admitCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
@@ -51,7 +62,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case moved to IN-HOUSE." };
     }
 
-    if (from === "IN-HOUSE" && to === "DISCHARGED") {
+    if (fromStatus === "IN-HOUSE" && toStatus === "DISCHARGED") {
       await dischargeCase(caseId, token, {
         discharge_date: required(
           payload.discharge_date,
@@ -62,7 +73,33 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case marked as DISCHARGED." };
     }
 
-    if (from === "DISCHARGED" && to === "PBEF IN PROGRESS") {
+    if (fromStatus === "IN-HOUSE" && toStatus === "REGISTERED") {
+      await createRollbackRequest(caseId, token, {
+        to_main_status: "REGISTERED",
+        reason:
+          optional(payload.rollback_reason) ??
+          "Requested from Kanban context menu.",
+      });
+      return {
+        ok: true,
+        message: "Rollback request submitted (IN-HOUSE -> REGISTERED).",
+      };
+    }
+
+    if (fromStatus === "DISCHARGED" && toStatus === "IN-HOUSE") {
+      await createRollbackRequest(caseId, token, {
+        to_main_status: "IN-HOUSE",
+        reason:
+          optional(payload.rollback_reason) ??
+          "Requested from Kanban context menu.",
+      });
+      return {
+        ok: true,
+        message: "Rollback request submitted (DISCHARGED -> IN-HOUSE).",
+      };
+    }
+
+    if (fromStatus === "DISCHARGED" && toStatus === "PBEF IN PROGRESS") {
       await pbefStartCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
@@ -70,7 +107,10 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case moved to PBEF IN PROGRESS." };
     }
 
-    if (from === "PBEF IN PROGRESS" && to === "FOR COMPLETENESS CHECK") {
+    if (
+      fromStatus === "PBEF IN PROGRESS" &&
+      toStatus === "FOR COMPLETENESS CHECK"
+    ) {
       await queueCompletenessCheckCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
@@ -78,7 +118,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case moved to FOR COMPLETENESS CHECK." };
     }
 
-    if (from === "FOR COMPLETENESS CHECK" && to === "COMPLETE") {
+    if (fromStatus === "FOR COMPLETENESS CHECK" && toStatus === "COMPLETE") {
       await completenessCheckCase(caseId, token, {
         outcome: "COMPLETE",
         remarks: optional(payload.remarks),
@@ -87,7 +127,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case marked as COMPLETE." };
     }
 
-    if (from === "COMPLETE" && to === "FOR SCANNING") {
+    if (fromStatus === "COMPLETE" && toStatus === "FOR SCANNING") {
       await scanningStartCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
@@ -95,7 +135,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case moved to FOR SCANNING." };
     }
 
-    if (from === "FOR SCANNING" && to === "SCANNED") {
+    if (fromStatus === "FOR SCANNING" && toStatus === "SCANNED") {
       await scanningCompleteCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
@@ -103,7 +143,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case marked as SCANNED." };
     }
 
-    if (from === "SCANNED" && to === "FOR FINAL REVIEW") {
+    if (fromStatus === "SCANNED" && toStatus === "FOR FINAL REVIEW") {
       await finalReviewStartCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
@@ -111,7 +151,10 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case moved to FOR FINAL REVIEW." };
     }
 
-    if (from === "FOR FINAL REVIEW" && to === "READY FOR TRANSMITTAL") {
+    if (
+      fromStatus === "FOR FINAL REVIEW" &&
+      toStatus === "READY FOR TRANSMITTAL"
+    ) {
       await finalReviewReadyCase(caseId, token, {
         batch_reference: optional(payload.batch_reference),
         remarks: optional(payload.remarks),
@@ -120,7 +163,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case marked as READY FOR TRANSMITTAL." };
     }
 
-    if (from === "READY FOR TRANSMITTAL" && to === "TRANSMITTED") {
+    if (fromStatus === "READY FOR TRANSMITTAL" && toStatus === "TRANSMITTED") {
       const proof = optional(payload.proof_of_transmittal);
       const documentId = optional(payload.document_id);
       if (!proof && !documentId) {
@@ -160,18 +203,18 @@ export async function transitionCaseOnKanbanAction(
     }
 
     if (
-      (from === "TRANSMITTED" ||
-        from === "RECEIVED BY PHIC" ||
-        from === "IN PROCESS" ||
-        from === "APPROVED") &&
-      (to === "RECEIVED BY PHIC" ||
-        to === "IN PROCESS" ||
-        to === "RETURNED / WITH DEFICIENCY" ||
-        to === "APPROVED" ||
-        to === "PAID / COLLECTED")
+      (fromStatus === "TRANSMITTED" ||
+        fromStatus === "RECEIVED BY PHIC" ||
+        fromStatus === "IN PROCESS" ||
+        fromStatus === "APPROVED") &&
+      (toStatus === "RECEIVED BY PHIC" ||
+        toStatus === "IN PROCESS" ||
+        toStatus === "RETURNED / WITH DEFICIENCY" ||
+        toStatus === "APPROVED" ||
+        toStatus === "PAID / COLLECTED")
     ) {
       await monitoringUpdateCase(caseId, token, {
-        status: to as
+        status: toStatus as
           | "RECEIVED BY PHIC"
           | "IN PROCESS"
           | "RETURNED / WITH DEFICIENCY"
@@ -184,7 +227,7 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Monitoring status updated." };
     }
 
-    if (from === "PAID / COLLECTED" && to === "CLOSED") {
+    if (fromStatus === "PAID / COLLECTED" && toStatus === "CLOSED") {
       await closeCase(caseId, token, {
         action_date: optional(payload.action_date),
         remarks: optional(payload.remarks),
@@ -193,14 +236,14 @@ export async function transitionCaseOnKanbanAction(
     }
 
     if (
-      from === "RETURNED / WITH DEFICIENCY" &&
-      (to === "PBEF IN PROGRESS" ||
-        to === "FOR COMPLETENESS CHECK" ||
-        to === "FOR SCANNING" ||
-        to === "FOR FINAL REVIEW")
+      fromStatus === "RETURNED / WITH DEFICIENCY" &&
+      (toStatus === "PBEF IN PROGRESS" ||
+        toStatus === "FOR COMPLETENESS CHECK" ||
+        toStatus === "FOR SCANNING" ||
+        toStatus === "FOR FINAL REVIEW")
     ) {
       await rerouteCase(caseId, token, {
-        target_sub_status: to as
+        target_sub_status: toStatus as
           | "PBEF IN PROGRESS"
           | "FOR COMPLETENESS CHECK"
           | "FOR SCANNING"
@@ -211,7 +254,10 @@ export async function transitionCaseOnKanbanAction(
       return { ok: true, message: "Case rerouted to preparation." };
     }
 
-    return { ok: false, message: "Invalid transition." };
+    return {
+      ok: false,
+      message: `Invalid transition (${from} -> ${to}).`,
+    };
   } catch (error) {
     if (error instanceof ApiError) {
       return { ok: false, message: error.message };
@@ -221,6 +267,15 @@ export async function transitionCaseOnKanbanAction(
     }
     return { ok: false, message: "Unable to process transition." };
   }
+}
+
+export async function transitionCaseOnKanbanAction(
+  caseId: string,
+  from: string,
+  to: string,
+  payload: Payload,
+): Promise<KanbanTransitionResult> {
+  return transitionCaseOnKanbanActionV2(caseId, from, to, payload);
 }
 
 export async function getCaseDetailForKanbanAction(caseId: string): Promise<{

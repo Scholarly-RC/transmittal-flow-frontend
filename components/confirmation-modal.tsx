@@ -21,8 +21,11 @@ type ConfirmationModalProps = {
   confirmText?: string;
   cancelText?: string;
   isConfirming?: boolean;
+  confirmDisabled?: boolean;
   confirmVariant?: React.ComponentProps<typeof Button>["variant"];
+  confirmClassName?: string;
   onConfirm: () => void;
+  children?: React.ReactNode;
 };
 
 function ConfirmationModal({
@@ -33,8 +36,11 @@ function ConfirmationModal({
   confirmText = "Confirm",
   cancelText = "Cancel",
   isConfirming = false,
+  confirmDisabled = false,
   confirmVariant = "destructive",
+  confirmClassName,
   onConfirm,
+  children,
 }: ConfirmationModalProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -45,6 +51,7 @@ function ConfirmationModal({
             <AlertDialogDescription>{description}</AlertDialogDescription>
           ) : null}
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button variant="outline" disabled={isConfirming}>
@@ -54,7 +61,8 @@ function ConfirmationModal({
           <AlertDialogAction asChild>
             <Button
               variant={confirmVariant}
-              disabled={isConfirming}
+              className={confirmClassName}
+              disabled={isConfirming || confirmDisabled}
               onClick={onConfirm}
             >
               {isConfirming ? "Processing..." : confirmText}

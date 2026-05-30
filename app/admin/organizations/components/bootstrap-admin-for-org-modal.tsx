@@ -10,6 +10,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function BootstrapAdminForOrgModal({
   organizationId,
@@ -21,9 +24,9 @@ export function BootstrapAdminForOrgModal({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className="btn-secondary-sm">
+        <Button type="button" variant="outline" className="btn-secondary-sm">
           Create Org Admin
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -36,28 +39,28 @@ export function BootstrapAdminForOrgModal({
           action={bootstrapOrganizationAdminAction}
           className="form-card grid gap-[0.45rem]"
         >
-          <input type="hidden" name="organization_id" value={organizationId} />
-          <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+          <Input type="hidden" name="organization_id" value={organizationId} />
+          <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Name
-            <input
+            <Input
               name="name"
               placeholder="Full name (optional)"
               className="input-soft"
             />
-          </label>
-          <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+          </Label>
+          <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Username
-            <input
+            <Input
               name="username"
               required
               minLength={3}
               placeholder="e.g. org-admin"
               className="input-soft"
             />
-          </label>
-          <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+          </Label>
+          <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
             Password
-            <input
+            <Input
               type="password"
               name="password"
               required
@@ -65,16 +68,16 @@ export function BootstrapAdminForOrgModal({
               placeholder="Min 8 characters"
               className="input-soft"
             />
-          </label>
+          </Label>
           <div className="mt-1 flex justify-end gap-2">
             <AlertDialogCancel asChild>
-              <button type="button" className="btn-secondary">
+              <Button type="button" variant="outline" className="btn-secondary">
                 Cancel
-              </button>
+              </Button>
             </AlertDialogCancel>
-            <button type="submit" className="btn-primary">
+            <Button type="submit" className="btn-primary">
               Create Admin
-            </button>
+            </Button>
           </div>
         </form>
       </AlertDialogContent>

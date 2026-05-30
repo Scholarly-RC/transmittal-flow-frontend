@@ -38,6 +38,24 @@ export function CaseDetailPageView({
           {errorMessage}
         </p>
       )}
+      {detail.rollback_requests.length > 0 && (
+        <section className="rounded-[14px] border border-line bg-panel-muted p-[0.8rem]">
+          <p className="font-mono text-[0.72rem] tracking-[0.04em] text-muted uppercase">
+            Rollback requests
+          </p>
+          <div className="mt-[0.5rem] flex flex-wrap gap-2">
+            {detail.rollback_requests.slice(0, 5).map((request) => (
+              <span
+                key={request.id}
+                className="inline-flex items-center rounded-full border border-line bg-panel-soft px-[0.6rem] py-[0.3rem] font-mono text-[0.68rem] tracking-[0.04em] uppercase"
+              >
+                {request.decision}: {request.from_main_status} -&gt;{" "}
+                {request.to_main_status}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       <ActiveActionsPanel caseId={caseId} detail={detail} user={currentUser} />
 

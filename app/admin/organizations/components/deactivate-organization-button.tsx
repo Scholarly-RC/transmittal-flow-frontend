@@ -13,6 +13,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function DeactivateOrganizationButton({
   organizationId,
@@ -26,9 +28,9 @@ export function DeactivateOrganizationButton({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <button type="button" className="btn-secondary-sm">
+        <Button type="button" variant="outline" className="btn-secondary-sm">
           Deactivate
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -39,17 +41,17 @@ export function DeactivateOrganizationButton({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <form action={deactivateOrganizationAction}>
-          <input type="hidden" name="organization_id" value={organizationId} />
+          <Input type="hidden" name="organization_id" value={organizationId} />
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <button type="button" className="btn-secondary">
+              <Button type="button" variant="outline" className="btn-secondary">
                 Cancel
-              </button>
+              </Button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <button type="submit" className="btn-primary">
+              <Button type="submit" className="btn-primary">
                 Confirm Deactivate
-              </button>
+              </Button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </form>

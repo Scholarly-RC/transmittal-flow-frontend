@@ -35,6 +35,7 @@ export type KanbanCard = {
   daysInStage: number;
   hasDeficiency: boolean;
   isReturned: boolean;
+  hasPendingRollbackRequest: boolean;
   columnKey: KanbanColumnKey;
   source: QueueItem;
 };

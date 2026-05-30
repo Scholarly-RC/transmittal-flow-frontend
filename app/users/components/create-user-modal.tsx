@@ -10,6 +10,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const ROLES = [
   "REGISTRATION",
@@ -26,9 +36,9 @@ export function CreateUserModal() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className="btn-primary">
+        <Button type="button" className="btn-primary">
           Create User
-        </button>
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -43,27 +53,27 @@ export function CreateUserModal() {
           className="grid gap-[0.45rem] rounded-[14px] border border-line bg-panel-muted p-[0.75rem]"
         >
           <div className="grid grid-cols-2 gap-[0.55rem] max-[720px]:grid-cols-1">
-            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+            <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Name
-              <input
+              <Input
                 name="name"
                 placeholder="Full name (optional)"
                 className="input-soft"
               />
-            </label>
-            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+            </Label>
+            <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Username
-              <input
+              <Input
                 name="username"
                 required
                 minLength={3}
                 placeholder="e.g. jdelacruz"
                 className="input-soft"
               />
-            </label>
-            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+            </Label>
+            <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Password
-              <input
+              <Input
                 type="password"
                 name="password"
                 required
@@ -71,28 +81,33 @@ export function CreateUserModal() {
                 placeholder="Min 8 characters"
                 className="input-soft"
               />
-            </label>
-            <label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
+            </Label>
+            <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Role
-              <select name="role" required className="input-soft">
-                {ROLES.map((role) => (
-                  <option key={role} value={role}>
-                    {role}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <Select name="role" defaultValue={ROLES[0]}>
+                <SelectTrigger className="input-soft h-[2.25rem] w-full">
+                  <SelectValue placeholder="Role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROLES.map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {role}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Label>
           </div>
 
           <div className="mt-1 flex justify-end gap-2">
             <AlertDialogCancel asChild>
-              <button type="button" className="btn-secondary">
+              <Button type="button" variant="outline" className="btn-secondary">
                 Cancel
-              </button>
+              </Button>
             </AlertDialogCancel>
-            <button type="submit" className="btn-primary">
+            <Button type="submit" className="btn-primary">
               Create User
-            </button>
+            </Button>
           </div>
         </form>
       </AlertDialogContent>

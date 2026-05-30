@@ -134,3 +134,26 @@ export function canClose(detail: CaseDetail, user: AuthUser) {
     detail.workflow.sub_status === "PAID / COLLECTED"
   );
 }
+
+export function rollbackTargetForCase(detail: CaseDetail): string | null {
+  if (detail.workflow.main_status === "IN-HOUSE") {
+    return "REGISTERED";
+  }
+  if (detail.workflow.main_status === "DISCHARGED") {
+    return "IN-HOUSE";
+  }
+  return null;
+}
+
+export function canRequestRollback(detail: CaseDetail, user: AuthUser) {
+  if (!rollbackTargetForCase(detail)) return false;
+  return [
+    "REGISTRATION",
+    "WARD",
+    "BILLING",
+    "CLAIMS",
+    "CLAIMS_SUPERVISOR",
+    "LIAISON",
+    "MONITORING",
+  ].includes(user.role);
+}

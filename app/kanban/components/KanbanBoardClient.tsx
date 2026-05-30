@@ -1,9 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { createCaseAction } from "@/app/actions/cases";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { AuthUser } from "@/lib/api";
 import { debounce } from "@/lib/debounce";
 import type { KanbanCard } from "../types";
@@ -98,7 +102,7 @@ export function KanbanBoardClient({
         </div>
         <div className="flex flex-wrap items-end justify-end gap-2">
           <div className="flex items-center gap-2">
-            <input
+            <Input
               value={search}
               onChange={(event) => {
                 const nextValue = event.target.value;
@@ -111,13 +115,13 @@ export function KanbanBoardClient({
             />
           </div>
           {canCreateCase ? (
-            <button
+            <Button
               type="button"
               className="btn-primary"
               onClick={() => setOpen(true)}
             >
               Create Case
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -128,13 +132,14 @@ export function KanbanBoardClient({
             loadMoreState[queue].shown < loadMoreState[queue].total;
           if (!hasMore) return null;
           return (
-            <a
+            <Button
               key={queue}
-              href={buildLoadMoreHref(queue)}
+              asChild
+              variant="outline"
               className="btn-secondary px-2 py-1 text-[0.78rem]"
             >
-              Load more {queue}
-            </a>
+              <Link href={buildLoadMoreHref(queue)}>Load more {queue}</Link>
+            </Button>
           );
         })}
       </div>
@@ -158,108 +163,109 @@ export function KanbanBoardClient({
                   Required fields follow the backend case registration contract.
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
                 className="btn-secondary"
+                variant="outline"
                 onClick={() => setOpen(false)}
               >
                 Close
-              </button>
+              </Button>
             </div>
 
             <form
               action={createCaseAction}
               className="grid grid-cols-2 gap-[0.7rem] max-[720px]:grid-cols-1"
             >
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 Patient ID
-                <input
+                <Input
                   name="patient_id"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 Case Number
-                <input
+                <Input
                   name="case_number"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="col-span-2 grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase max-[720px]:col-span-1">
+              <Label className="col-span-2 grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase max-[720px]:col-span-1">
                 Patient Name
-                <input
+                <Input
                   name="patient_name"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 PhilHealth PIN
-                <input
+                <Input
                   name="philhealth_pin"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 Membership Category
-                <input
+                <Input
                   name="membership_category"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 Initial Eligibility Check
-                <input
+                <Input
                   name="initial_eligibility_check"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="col-span-2 grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase max-[720px]:col-span-1">
+              <Label className="col-span-2 grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase max-[720px]:col-span-1">
                 Attending Physician
-                <input
+                <Input
                   name="attending_physician"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 Ward / Unit
-                <input
+                <Input
                   name="ward_unit"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
+              <Label className="grid gap-[0.35rem] font-mono text-[0.8rem] text-muted uppercase">
                 Admission Date
-                <input
+                <Input
                   type="date"
                   name="admission_date"
                   required
                   className="h-[2.45rem] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] font-sans text-[var(--foreground)] normal-case"
                 />
-              </label>
+              </Label>
 
               <div className="col-span-2 mt-1 max-[720px]:col-span-1">
-                <button
+                <Button
                   type="submit"
                   className="h-[2.55rem] cursor-pointer rounded-[10px] border border-[rgba(88,115,79,0.36)] bg-[linear-gradient(135deg,#4f6b46,#6b885f)] px-4 font-semibold text-white"
                 >
                   Create Case
-                </button>
+                </Button>
               </div>
             </form>
           </section>

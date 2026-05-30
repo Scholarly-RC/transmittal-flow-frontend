@@ -9,6 +9,24 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { AuthUser } from "@/lib/api";
 
 const ROLES = [
@@ -42,52 +60,52 @@ export function UsersTable({
   return (
     <>
       <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr>
-              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+        <Table className="w-full border-collapse">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                 Name
-              </th>
-              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+              </TableHead>
+              <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                 Username
-              </th>
-              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+              </TableHead>
+              <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                 Role
-              </th>
-              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+              </TableHead>
+              <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                 Status
-              </th>
-              <th className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+              </TableHead>
+              <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                 Created
-              </th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {users.length === 0 && (
-              <tr>
-                <td
+              <TableRow>
+                <TableCell
                   colSpan={6}
                   className="px-[0.64rem] py-[1.1rem] text-center text-muted"
                 >
                   No users found.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
             {users.map((user) => (
-              <tr key={user.id}>
-                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+              <TableRow key={user.id}>
+                <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <strong>{user.name || "—"}</strong>
-                </td>
-                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                </TableCell>
+                <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <code className="text-[0.82rem]">{user.username}</code>
-                </td>
-                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                </TableCell>
+                <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel-soft px-[0.6rem] py-[0.3rem] font-mono text-[0.7rem] tracking-[0.04em] uppercase">
                     {user.role}
                   </span>
-                </td>
-                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                </TableCell>
+                <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <span
                     style={{
                       color: user.is_active ? "#355f42" : "#7b2430",
@@ -97,23 +115,24 @@ export function UsersTable({
                   >
                     {user.is_active ? "Active" : "Inactive"}
                   </span>
-                </td>
-                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
+                </TableCell>
+                <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
                   {formatDate(user.created_at)}
-                </td>
-                <td className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
-                  <button
+                </TableCell>
+                <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
+                  <Button
                     type="button"
                     onClick={() => setEditTarget(user)}
+                    variant="outline"
                     className="btn-secondary-sm"
                   >
                     Edit
-                  </button>
-                </td>
-              </tr>
+                  </Button>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <AlertDialog
@@ -131,72 +150,84 @@ export function UsersTable({
               action={updateUserAction}
               className="mt-1 grid gap-[0.65rem]"
             >
-              <input type="hidden" name="user_id" value={editTarget.id} />
+              <Input type="hidden" name="user_id" value={editTarget.id} />
 
-              <label className="grid gap-[0.26rem]">
+              <Label className="grid gap-[0.26rem]">
                 <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Name
                 </span>
-                <input
+                <Input
                   name="name"
                   defaultValue={editTarget.name ?? ""}
                   placeholder="Full name"
                   className="input-soft"
                 />
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.26rem]">
+              <Label className="grid gap-[0.26rem]">
                 <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Role
                 </span>
-                <select
+                <Select
                   name="role"
                   defaultValue={editTarget.role}
                   disabled={editTarget.id === currentUserId}
-                  className="input-soft"
                 >
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="input-soft h-[2.25rem] w-full">
+                    <SelectValue placeholder="Role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ROLES.map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {r}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {editTarget.id === currentUserId && (
                   <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
                     Cannot change your own role.
                   </p>
                 )}
-              </label>
+              </Label>
 
-              <label className="grid gap-[0.26rem]">
+              <Label className="grid gap-[0.26rem]">
                 <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Status
                 </span>
-                <select
+                <Select
                   name="is_active"
                   defaultValue={String(editTarget.is_active)}
                   disabled={editTarget.id === currentUserId}
-                  className="input-soft"
                 >
-                  <option value="true">Active</option>
-                  <option value="false">Inactive</option>
-                </select>
+                  <SelectTrigger className="input-soft h-[2.25rem] w-full">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="true">Active</SelectItem>
+                    <SelectItem value="false">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
                 {editTarget.id === currentUserId && (
                   <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
                     Cannot deactivate your own account.
                   </p>
                 )}
-              </label>
+              </Label>
 
               <div className="mt-[0.3rem] flex justify-end gap-2">
                 <AlertDialogCancel asChild>
-                  <button type="button" className="btn-secondary">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="btn-secondary"
+                  >
                     Cancel
-                  </button>
+                  </Button>
                 </AlertDialogCancel>
-                <button type="submit" className="btn-primary">
+                <Button type="submit" className="btn-primary">
                   Save Changes
-                </button>
+                </Button>
               </div>
             </form>
           )}
