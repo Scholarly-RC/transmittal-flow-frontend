@@ -1354,6 +1354,140 @@
   animation-delay: 120ms;
 }
 
+.kanban-groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.kanban-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.kanban-tab {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.82rem;
+  background: transparent;
+}
+
+.kanban-tab-active {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+}
+
+.kanban-group {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.kanban-group > h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.kanban-group-block {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.kanban-group-separator {
+  margin: 0.4rem 0 0.8rem;
+  border: 0;
+  height: 2px;
+  width: 100%;
+  background: color-mix(in oklab, var(--foreground) 45%, var(--border) 55%);
+}
+
+.kanban-row {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(3, minmax(260px, 1fr));
+}
+
+.kanban-column {
+  border: 1px solid
+    color-mix(in oklab, var(--foreground) 14%, var(--border) 86%);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--card) 96%, black 4%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--background) 78%, transparent 22%),
+    0 8px 22px color-mix(in oklab, black 10%, transparent 90%);
+  display: grid;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.kanban-column-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.72rem 0.8rem;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 12%, var(--border) 88%);
+  background: color-mix(in oklab, var(--muted) 45%, transparent 55%);
+}
+
+.kanban-column-body {
+  margin: 0.55rem;
+  padding: 0.65rem;
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  border: 1px dashed
+    color-mix(in oklab, var(--foreground) 12%, var(--border) 88%);
+  border-radius: 12px;
+  min-height: 170px;
+  background: color-mix(in oklab, var(--background) 88%, transparent 12%);
+}
+
+.kanban-column-over {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.kanban-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 0.45rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.kanban-card-dragging {
+  opacity: 0.7;
+}
+
+.kanban-card-returned {
+  border-color: color-mix(in oklab, var(--destructive) 50%, var(--border) 50%);
+}
+
+.kanban-card-deficient {
+  border-color: color-mix(in oklab, #f59e0b 50%, var(--border) 50%);
+}
+
+.kanban-card-link {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.kanban-drag-handle {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 2rem;
+  height: 1.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
 @keyframes revealUp {
   from {
     opacity: 0;
@@ -1397,6 +1531,10 @@
     grid-template-columns: 1fr;
   }
 
+  .kanban-row {
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+  }
+
   .case-filter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1428,7 +1566,8 @@
 
   .hero-metric-grid,
   .detail-pairs,
-  .queue-grid {
+  .queue-grid,
+  .kanban-row {
     grid-template-columns: 1fr;
   }
 

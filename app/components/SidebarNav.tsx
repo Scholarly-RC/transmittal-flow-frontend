@@ -4,6 +4,7 @@ import type { AuthUser } from "@/lib/api";
 
 export type ActivePage =
   | "dashboard"
+  | "kanban"
   | "new-case"
   | "case-detail"
   | "search"
@@ -65,6 +66,7 @@ export function SidebarNav({
   const queuesActive = activePage.startsWith("queues-")
     ? " sidebar-link-active"
     : "";
+  const kanbanActive = a(activePage, "kanban");
   const dashboardHref = isSuperadmin ? "/admin" : "/";
 
   return (
@@ -102,6 +104,9 @@ export function SidebarNav({
 
         {queueCount > 0 && (
           <>
+            <Link href="/kanban" className={`sidebar-link${kanbanActive}`}>
+              Kanban
+            </Link>
             <Link
               href={primaryQueue}
               className={`sidebar-link${hasMultipleQueues ? queuesActive : a(activePage, `queues-${showPrep ? "preparation" : showTransmittal ? "transmittal" : "monitoring"}` as ActivePage)}`}
