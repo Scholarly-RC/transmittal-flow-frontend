@@ -82,13 +82,16 @@ export function buildKanbanCards(items: QueueItem[]): KanbanCard[] {
   for (const item of items) {
     const columnKey = toColumnKey(item);
     if (!columnKey) continue;
+    const statusSummary = item.sub_status
+      ? `${item.main_status} / ${item.sub_status}`
+      : item.main_status;
     cards.push({
       cardId: item.id,
       caseId: item.case_id,
       caseNumber: item.case_number,
       patientName: item.patient_name,
       owner: item.owner,
-      pendingAction: item.pending_action,
+      pendingAction: statusSummary,
       daysInStage: item.days_in_stage,
       hasDeficiency: item.has_deficiency_flag || item.is_deficient,
       isReturned: item.is_returned,

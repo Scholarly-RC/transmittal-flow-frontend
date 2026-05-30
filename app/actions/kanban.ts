@@ -1,6 +1,7 @@
 "use server";
 
 import type { KanbanTransitionResult } from "@/app/kanban/types";
+import type { CaseDetail } from "@/lib/api";
 import {
   ApiError,
   admitCase,
@@ -9,6 +10,7 @@ import {
   dischargeCase,
   finalReviewReadyCase,
   finalReviewStartCase,
+  getCaseDetail,
   monitoringUpdateCase,
   pbefStartCase,
   queueCompletenessCheckCase,
@@ -218,5 +220,26 @@ export async function transitionCaseOnKanbanAction(
       return { ok: false, message: error.message };
     }
     return { ok: false, message: "Unable to process transition." };
+  }
+}
+
+export async function getCaseDetailForKanbanAction(caseId: string): Promise<{
+  ok: boolean;
+  detail?: CaseDetail;
+  message?: string;
+}> {
+  const token = await getAccessToken();
+  if (!token) {
+    return { ok: false, message: "Session expired. Sign in again." };
+  }
+
+  try {
+    const detail = await getCaseDetail(caseId, token);
+    return { ok: true, detail };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "Unable to load case details." };
   }
 }

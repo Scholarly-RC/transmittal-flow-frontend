@@ -52,6 +52,8 @@ export type QueueItem = {
   case_id: string;
   case_number: string;
   patient_name: string;
+  philhealth_pin: string;
+  membership_category: string;
   ward_unit: string;
   attending_physician: string;
   main_status: string;
@@ -740,13 +742,6 @@ export async function closeCase(
     method: "POST",
     token,
     body: payload,
-  });
-}
-
-export async function searchCases(token: string, search: string) {
-  return requestJson<CaseListResponse>("/cases", {
-    token,
-    query: { search, limit: 30 },
   });
 }
 

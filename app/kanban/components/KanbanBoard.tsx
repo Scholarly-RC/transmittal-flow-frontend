@@ -24,7 +24,10 @@ import { CSS } from "@dnd-kit/utilities";
 import { CirclePlus } from "lucide-react";
 import { memo, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { transitionCaseOnKanbanAction } from "@/app/actions/kanban";
+import {
+  getCaseDetailForKanbanAction,
+  transitionCaseOnKanbanAction,
+} from "@/app/actions/kanban";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -43,7 +46,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
-import type { AuthUser } from "@/lib/api";
+import type { AuthUser, CaseDetail } from "@/lib/api";
 import {
   buildTransitionPayload,
   getTransitionConfig,
@@ -63,10 +66,42 @@ type PendingTransition = {
   to: KanbanColumnKey;
 };
 
+function formatLastUpdated(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("en-PH", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatAdmissionDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-PH", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  });
+}
+
+function maskPhilhealthPin(value: string) {
+  const visible = value.slice(-4);
+  const maskedLength = Math.max(0, value.length - visible.length);
+  return `${"*".repeat(maskedLength)}${visible}`;
+}
+
 const SortableCard = memo(function SortableCard({
   card,
+  onOpenCase,
+  onStatusClick,
 }: {
   card: KanbanCard;
+  onOpenCase: (card: KanbanCard) => void;
+  onStatusClick: (card: KanbanCard) => void;
 }) {
   const {
     attributes,
@@ -77,19 +112,13 @@ const SortableCard = memo(function SortableCard({
     isDragging,
   } = useSortable({ id: card.cardId });
 
-  function showTemporaryAction(label: string) {
-    toast(`Temporary action: ${label}`, {
-      description: `${card.caseNumber} (${card.patientName})`,
-    });
-  }
-
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <article
           ref={setNodeRef}
           style={{ transform: CSS.Transform.toString(transform), transition }}
-          className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line border-l-[4px] bg-card p-[0.45rem] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
+          className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line border-l-[4px] bg-card p-[0.45rem] transition-[border-color,box-shadow,background-color] duration-150 hover:bg-[color-mix(in_oklab,var(--card)_82%,var(--accent)_18%)] hover:shadow-[0_8px_20px_color-mix(in_oklab,var(--ring)_16%,transparent_84%)] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
             card.isReturned
               ? " border-l-[color-mix(in_oklab,var(--destructive)_80%,var(--border)_20%)] border-[color-mix(in_oklab,var(--destructive)_48%,var(--border)_52%)]"
               : card.hasDeficiency
@@ -112,10 +141,19 @@ const SortableCard = memo(function SortableCard({
               </span>
             </div>
             <strong className="truncate">{card.patientName}</strong>
-            <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
-              {card.pendingAction}
+            <p className="mt-[0.45rem] line-clamp-1 text-ink-soft">
+              PIN: {maskPhilhealthPin(card.source.philhealth_pin)}
             </p>
-            <div className="mt-[0.62rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
+            <p className="line-clamp-1 text-[0.8rem] text-muted">
+              Membership: {card.source.membership_category}
+            </p>
+            <p className="line-clamp-1 text-[0.8rem] text-muted">
+              Admission: {formatAdmissionDate(card.source.admission_date)}
+            </p>
+            <p className="text-[0.78rem] text-muted">
+              Last updated: {formatLastUpdated(card.source.last_updated_at)}
+            </p>
+            <div className="mt-[0.45rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
               <span>{card.owner}</span>
               <span>{card.daysInStage}d in stage</span>
             </div>
@@ -123,25 +161,19 @@ const SortableCard = memo(function SortableCard({
         </article>
       </ContextMenuTrigger>
       <ContextMenuContent className="bg-surface-strong opacity-100">
-        <ContextMenuLabel>Case actions (temporary)</ContextMenuLabel>
-        <ContextMenuSeparator />
-        <ContextMenuItem onSelect={() => showTemporaryAction("Open case")}>
-          Open case
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={() => showTemporaryAction("Assign owner")}>
-          Assign owner
-        </ContextMenuItem>
-        <ContextMenuItem
-          onSelect={() => showTemporaryAction("Mark as priority")}
-        >
-          Mark as priority
-        </ContextMenuItem>
+        <ContextMenuLabel>Actions</ContextMenuLabel>
         <ContextMenuSeparator />
         <ContextMenuItem
-          variant="destructive"
-          onSelect={() => showTemporaryAction("Remove from queue")}
+          className="cursor-pointer transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] hover:text-foreground data-[highlighted]:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] data-[highlighted]:text-foreground"
+          onSelect={() => onOpenCase(card)}
         >
-          Remove from queue
+          Open
+        </ContextMenuItem>
+        <ContextMenuItem
+          className="cursor-pointer transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] hover:text-foreground data-[highlighted]:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] data-[highlighted]:text-foreground"
+          onSelect={() => onStatusClick(card)}
+        >
+          Status
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
@@ -155,6 +187,8 @@ function KanbanColumn({
   cards,
   showDropIndicator = false,
   dropBeforeCardId = null,
+  onOpenCase,
+  onStatusClick,
 }: {
   title: string;
   columnKey: KanbanColumnKey;
@@ -162,6 +196,8 @@ function KanbanColumn({
   cards: KanbanCard[];
   showDropIndicator?: boolean;
   dropBeforeCardId?: string | null;
+  onOpenCase: (card: KanbanCard) => void;
+  onStatusClick: (card: KanbanCard) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${columnKey}` });
   const cardIds = useMemo(() => cards.map((card) => card.cardId), [cards]);
@@ -203,7 +239,11 @@ function KanbanColumn({
               {dropBeforeCardId === card.cardId && (
                 <div className="mb-[0.34rem] h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
               )}
-              <SortableCard card={card} />
+              <SortableCard
+                card={card}
+                onOpenCase={onOpenCase}
+                onStatusClick={onStatusClick}
+              />
             </div>
           ))}
         </SortableContext>
@@ -242,6 +282,10 @@ export function KanbanBoard({
   const [pendingTransition, setPendingTransition] =
     useState<PendingTransition | null>(null);
   const [isSubmitting, startTransition] = useTransition();
+  const [openCaseCard, setOpenCaseCard] = useState<KanbanCard | null>(null);
+  const [openCaseDetail, setOpenCaseDetail] = useState<CaseDetail | null>(null);
+  const [isCaseDetailLoading, setIsCaseDetailLoading] = useState(false);
+  const [caseDetailError, setCaseDetailError] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -397,6 +441,36 @@ export function KanbanBoard({
     });
   }
 
+  function showStatus(card: KanbanCard) {
+    toast(`Status: ${card.columnKey}`, {
+      description: `${card.caseNumber} (${card.patientName})`,
+    });
+  }
+
+  function closeCaseModal() {
+    setOpenCaseCard(null);
+    setOpenCaseDetail(null);
+    setIsCaseDetailLoading(false);
+    setCaseDetailError(null);
+  }
+
+  async function openCase(card: KanbanCard) {
+    setOpenCaseCard(card);
+    setOpenCaseDetail(null);
+    setCaseDetailError(null);
+    setIsCaseDetailLoading(true);
+
+    const result = await getCaseDetailForKanbanAction(card.caseId);
+    if (!result.ok || !result.detail) {
+      setCaseDetailError(result.message ?? "Unable to load case details.");
+      setIsCaseDetailLoading(false);
+      return;
+    }
+
+    setOpenCaseDetail(result.detail);
+    setIsCaseDetailLoading(false);
+  }
+
   const pendingKind = pendingTransition
     ? getTransitionConfig(user, pendingTransition.from, pendingTransition.to)
     : null;
@@ -473,6 +547,8 @@ export function KanbanBoard({
                             ? overCardId
                             : null
                         }
+                        onOpenCase={openCase}
+                        onStatusClick={showStatus}
                       />
                     ))}
                 </div>
@@ -496,9 +572,28 @@ export function KanbanBoard({
                   {cardsById[activeCardId].patientName}
                 </strong>
                 <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
-                  {cardsById[activeCardId].pendingAction}
+                  PIN:{" "}
+                  {maskPhilhealthPin(
+                    cardsById[activeCardId].source.philhealth_pin,
+                  )}
                 </p>
-                <div className="mt-[0.62rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
+                <p className="line-clamp-1 text-[0.8rem] text-muted">
+                  Membership:{" "}
+                  {cardsById[activeCardId].source.membership_category}
+                </p>
+                <p className="line-clamp-1 text-[0.8rem] text-muted">
+                  Admission:{" "}
+                  {formatAdmissionDate(
+                    cardsById[activeCardId].source.admission_date,
+                  )}
+                </p>
+                <p className="text-[0.78rem] text-muted">
+                  Last updated:{" "}
+                  {formatLastUpdated(
+                    cardsById[activeCardId].source.last_updated_at,
+                  )}
+                </p>
+                <div className="mt-[0.45rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
                   <span>{cardsById[activeCardId].owner}</span>
                   <span>{cardsById[activeCardId].daysInStage}d in stage</span>
                 </div>
@@ -652,6 +747,139 @@ export function KanbanBoard({
           )}
         </AlertDialogContent>
       </AlertDialog>
+
+      {openCaseCard ? (
+        <div
+          className="fixed inset-0 z-80 block bg-[rgba(22,18,13,0.58)] p-0 [backdrop-filter:blur(5px)]"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Case details for ${openCaseCard.caseNumber}`}
+        >
+          <section className="fixed inset-1 h-auto w-auto overflow-auto rounded-[18px] border border-line bg-[color-mix(in_oklab,var(--surface-strong)_94%,white_6%)] p-5 shadow-[var(--shadow)]">
+            <div className="sticky top-0 z-1 mb-[0.9rem] flex items-start justify-between gap-3 bg-[color-mix(in_oklab,var(--surface-strong)_94%,white_6%)] pb-2">
+              <div>
+                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
+                  Case Details
+                </p>
+                <h1 className="mt-[0.35rem] mb-[0.2rem] text-[1.55rem]">
+                  {openCaseCard.patientName}
+                </h1>
+                <p className="text-ink-soft">{openCaseCard.caseNumber}</p>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={closeCaseModal}
+              >
+                Close
+              </button>
+            </div>
+
+            {isCaseDetailLoading ? (
+              <p className="text-[0.9rem] text-muted">
+                Loading case details...
+              </p>
+            ) : null}
+
+            {caseDetailError ? (
+              <p className="state-error-soft rounded-[10px] border px-[0.75rem] py-[0.55rem] text-[0.84rem]">
+                {caseDetailError}
+              </p>
+            ) : null}
+
+            {openCaseDetail ? (
+              <div className="grid gap-4">
+                <section className="rounded-[16px] border border-line bg-card p-4">
+                  <h2 className="mb-3 text-[1rem] font-semibold">
+                    Workflow Status
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3 text-[0.9rem] max-[900px]:grid-cols-1">
+                    <p>
+                      <span className="font-semibold">Main status:</span>{" "}
+                      {openCaseDetail.workflow.main_status}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Sub-status:</span>{" "}
+                      {openCaseDetail.workflow.sub_status ?? "--"}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Owner role:</span>{" "}
+                      {openCaseDetail.workflow.current_owner_role}
+                    </p>
+                    <p>
+                      <span className="font-semibold">
+                        Current workflow stage:
+                      </span>{" "}
+                      {openCaseDetail.workflow.sub_status ??
+                        openCaseDetail.workflow.main_status}
+                    </p>
+                  </div>
+                </section>
+
+                <section className="rounded-[16px] border border-line bg-card p-4">
+                  <h2 className="mb-3 text-[1rem] font-semibold">
+                    Case Information
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3 text-[0.9rem] max-[900px]:grid-cols-1">
+                    <p>
+                      <span className="font-semibold">Case number:</span>{" "}
+                      {openCaseDetail.case.case_number}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Patient ID:</span>{" "}
+                      {openCaseDetail.case.patient_id}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Patient name:</span>{" "}
+                      {openCaseDetail.case.patient_name}
+                    </p>
+                    <p>
+                      <span className="font-semibold">PhilHealth PIN:</span>{" "}
+                      {openCaseDetail.case.philhealth_pin}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Membership:</span>{" "}
+                      {openCaseDetail.case.membership_category}
+                    </p>
+                    <p>
+                      <span className="font-semibold">
+                        Attending physician:
+                      </span>{" "}
+                      {openCaseDetail.case.attending_physician}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Ward / Unit:</span>{" "}
+                      {openCaseDetail.case.ward_unit}
+                    </p>
+                  </div>
+                </section>
+
+                <section className="rounded-[16px] border border-line bg-card p-4">
+                  <h2 className="mb-3 text-[1rem] font-semibold">Milestones</h2>
+                  <div className="grid grid-cols-2 gap-3 text-[0.9rem] max-[900px]:grid-cols-1">
+                    <p>
+                      <span className="font-semibold">Admission date:</span>{" "}
+                      {openCaseDetail.milestones.admission_date}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Discharge date:</span>{" "}
+                      {openCaseDetail.milestones.discharge_date ?? "--"}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Closure date:</span>{" "}
+                      {openCaseDetail.milestones.closure_date ?? "--"}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Latest monitoring:</span>{" "}
+                      {openCaseDetail.monitoring.latest_status ?? "--"}
+                    </p>
+                  </div>
+                </section>
+              </div>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
     </>
   );
 }

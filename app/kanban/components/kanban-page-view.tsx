@@ -5,13 +5,30 @@ import { KanbanBoardClient } from "./KanbanBoardClient";
 type KanbanPageViewProps = {
   currentUser: AuthUser;
   cards: KanbanCard[];
+  search: string;
+  loadMore: {
+    pageSize: number;
+    preparation: { total: number; shown: number; limit: number };
+    transmittal: { total: number; shown: number; limit: number };
+    monitoring: { total: number; shown: number; limit: number };
+  };
 };
 
-export function KanbanPageView({ currentUser, cards }: KanbanPageViewProps) {
+export function KanbanPageView({
+  currentUser,
+  cards,
+  search,
+  loadMore,
+}: KanbanPageViewProps) {
   return (
-    <main className="w-full min-w-0 px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
-      <section className="mt-4">
-        <KanbanBoardClient user={currentUser} initialCards={cards} />
+    <main className="-mt-4 w-full min-w-0 px-0 pt-0 pb-[2.5rem] max-[1080px]:mt-0">
+      <section>
+        <KanbanBoardClient
+          user={currentUser}
+          initialCards={cards}
+          initialSearch={search}
+          loadMore={loadMore}
+        />
       </section>
     </main>
   );

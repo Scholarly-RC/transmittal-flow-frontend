@@ -14,14 +14,48 @@ const KanbanBoard = dynamic(
 export function KanbanBoardClient({
   user,
   initialCards,
+  initialSearch,
+  loadMore,
 }: {
   user: AuthUser;
   initialCards: KanbanCard[];
+  initialSearch: string;
+  loadMore?: {
+    pageSize: number;
+    preparation: { total: number; shown: number; limit: number };
+    transmittal: { total: number; shown: number; limit: number };
+    monitoring: { total: number; shown: number; limit: number };
+  };
 }) {
   const [open, setOpen] = useState(false);
   const canCreateCase =
     ["REGISTRATION", "BILLING", "MANAGEMENT"].includes(user.role) &&
     !user.is_superadmin;
+  const queueKeys = ["preparation", "transmittal", "monitoring"] as const;
+  const loadMoreState = loadMore ?? {
+    pageSize: 50,
+    preparation: { total: 0, shown: 0, limit: 50 },
+    transmittal: { total: 0, shown: 0, limit: 50 },
+    monitoring: { total: 0, shown: 0, limit: 50 },
+  };
+
+  function buildLoadMoreHref(queue: (typeof queueKeys)[number]) {
+    const params = new URLSearchParams();
+    if (initialSearch) {
+      params.set("search", initialSearch);
+    }
+
+    for (const key of queueKeys) {
+      const value =
+        key === queue
+          ? loadMoreState[key].limit + loadMoreState.pageSize
+          : loadMoreState[key].limit;
+      params.set(`${key}Limit`, String(value));
+    }
+
+    const query = params.toString();
+    return query ? `/kanban?${query}` : "/kanban";
+  }
 
   return (
     <>
@@ -36,18 +70,56 @@ export function KanbanBoardClient({
             confirmation form before commit.
           </p>
         </div>
-        {canCreateCase ? (
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => setOpen(true)}
+        <div className="flex flex-wrap items-end justify-end gap-2">
+          <form
+            action="/kanban"
+            method="get"
+            className="flex items-center gap-2"
           >
-            Create Case
-          </button>
-        ) : null}
+            <input
+              name="search"
+              defaultValue={initialSearch}
+              placeholder="Search patient, case no., patient ID"
+              className="h-[2.35rem] min-w-[260px] rounded-[10px] border border-line bg-panel-strong px-[0.7rem] text-[0.9rem] text-[var(--foreground)]"
+              aria-label="Search cases"
+            />
+            <button type="submit" className="btn-secondary">
+              Search
+            </button>
+            {initialSearch ? (
+              <a href="/kanban" className="btn-secondary">
+                Clear
+              </a>
+            ) : null}
+          </form>
+          {canCreateCase ? (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setOpen(true)}
+            >
+              Create Case
+            </button>
+          ) : null}
+        </div>
       </div>
-
       <KanbanBoard user={user} initialCards={initialCards} />
+      <div className="mt-[0.8rem] flex flex-wrap items-center gap-2">
+        {queueKeys.map((queue) => {
+          const hasMore =
+            loadMoreState[queue].shown < loadMoreState[queue].total;
+          if (!hasMore) return null;
+          return (
+            <a
+              key={queue}
+              href={buildLoadMoreHref(queue)}
+              className="btn-secondary px-2 py-1 text-[0.78rem]"
+            >
+              Load more {queue}
+            </a>
+          );
+        })}
+      </div>
 
       {open ? (
         <div

@@ -7,7 +7,6 @@ export type ActivePage =
   | "dashboard"
   | "kanban"
   | "case-detail"
-  | "search"
   | "queues-preparation"
   | "queues-transmittal"
   | "queues-monitoring"
@@ -89,12 +88,6 @@ export function SidebarNav({
           className={sidebarLinkClass(a(activePage, "dashboard"))}
         >
           Dashboard
-        </Link>
-        <Link
-          href="/search"
-          className={sidebarLinkClass(a(activePage, "search"))}
-        >
-          Find Case
         </Link>
 
         {queueCount > 0 && (
