@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { loginAction } from "@/app/actions/auth";
 import { QueryParamToast } from "@/components/query-param-toast";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,16 @@ export function LoginPageView() {
             Operations Command Desk
           </h1>
           <p className="text-ink-soft">Sign in with your backend account.</p>
+          <p className="mt-4 text-[0.92rem] text-muted">
+            New to the workflow?{" "}
+            <Link
+              href="/docs"
+              className="font-semibold text-foreground underline"
+            >
+              Read the public documentation
+            </Link>
+            .
+          </p>
         </div>
         <form
           action={loginAction}

@@ -114,17 +114,6 @@ export function getRoleHero(role: string): RoleHero {
 }
 
 const ROLE_QUEUE: Partial<Record<string, RoleQueueCta>> = {
-  REGISTRATION: {
-    href: "/queues/preparation",
-    label: "Open Preparation Queue",
-  },
-  BILLING: { href: "/queues/preparation", label: "Open Preparation Queue" },
-  WARD: { href: "/queues/preparation", label: "Open Preparation Queue" },
-  CLAIMS: { href: "/queues/preparation", label: "Open Preparation Queue" },
-  CLAIMS_SUPERVISOR: {
-    href: "/queues/preparation",
-    label: "Open Preparation Queue",
-  },
   LIAISON: { href: "/queues/transmittal", label: "Open Transmittal Queue" },
   MONITORING: { href: "/queues/monitoring", label: "Open Monitoring Queue" },
 };

@@ -108,6 +108,17 @@ type TransitionConfig = {
   formKind: KanbanTransitionFormKind | null;
 };
 
+function formatRoleName(role: string) {
+  return role.replaceAll("_", " ");
+}
+
+function joinRoleNames(roles: string[]) {
+  const names = roles.map(formatRoleName);
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} or ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, or ${names[names.length - 1]}`;
+}
+
 const TRANSITIONS: Record<string, TransitionConfig> = {
   "REGISTERED->IN-HOUSE": { roles: ["WARD"], formKind: null },
   "IN-HOUSE->DISCHARGED": { roles: ["WARD"], formKind: "discharge" },
@@ -215,11 +226,17 @@ export function getTransitionConfig(
 ) {
   const key = `${from}->${to}`;
   const transition = TRANSITIONS[key];
-  if (!transition) return { allowed: false, reason: "Invalid transition." };
-  if (!transition.roles.includes(user.role)) {
+  if (!transition) {
     return {
       allowed: false,
-      reason: `Role ${user.role} cannot move this card.`,
+      reason: `This card cannot be moved from ${from} to ${to}.`,
+    };
+  }
+  if (!transition.roles.includes(user.role)) {
+    const allowedRoles = joinRoleNames(transition.roles);
+    return {
+      allowed: false,
+      reason: `Only ${allowedRoles} can move this card from ${from} to ${to}.`,
     };
   }
   return { allowed: true, formKind: transition.formKind };

@@ -14,17 +14,6 @@ export function QueuesIndexView() {
         </div>
         <div className="grid grid-cols-2 gap-[0.65rem] max-[720px]:grid-cols-1">
           <Link
-            href="/queues/preparation"
-            className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]"
-          >
-            <span className="mb-[0.35rem] block text-[0.82rem] text-muted">
-              Preparation Queue
-            </span>
-            <strong className="text-[clamp(1.7rem,2.6vw,2.15rem)] leading-none">
-              Open
-            </strong>
-          </Link>
-          <Link
             href="/queues/transmittal"
             className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]"
           >

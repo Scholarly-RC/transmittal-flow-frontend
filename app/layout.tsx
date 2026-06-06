@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import { getCurrentUser } from "@/lib/api";
-import { getAccessToken } from "@/lib/session";
 import { cn } from "@/lib/utils";
-import { QueueNotifier } from "./components/QueueNotifier";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -28,17 +25,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let userRole: string | null = null;
-  try {
-    const token = await getAccessToken();
-    if (token) {
-      const user = await getCurrentUser(token);
-      userRole = user.role;
-    }
-  } catch {
-    // not logged in — no notifier
-  }
-
   return (
     <html
       lang="en"
@@ -51,7 +37,6 @@ export default async function RootLayout({
     >
       <body className="min-h-full bg-background text-foreground">
         {children}
-        {userRole && <QueueNotifier role={userRole} />}
         <Toaster richColors closeButton />
       </body>
     </html>

@@ -19,7 +19,7 @@ export default async function QueuesIndexPage() {
 
     return (
       <div className="grid w-full grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-4 pt-[1.2rem] pb-[2.5rem] max-[1080px]:grid-cols-1 max-[1080px]:px-2 max-[1080px]:pt-[0.85rem] max-[720px]:pt-[0.85rem]">
-        <SidebarNav user={currentUser} activePage="queues-preparation" />
+        <SidebarNav user={currentUser} activePage="queues" />
         <QueuesIndexView />
       </div>
     );

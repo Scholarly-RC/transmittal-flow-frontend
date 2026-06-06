@@ -436,7 +436,7 @@ export function KanbanBoard({
 
     const transition = getTransitionConfig(user, from, to);
     if (!transition.allowed) {
-      toast.error("Invalid transition", { description: transition.reason });
+      toast.error("Move not allowed", { description: transition.reason });
       return;
     }
 

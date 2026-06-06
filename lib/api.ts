@@ -408,7 +408,6 @@ export type DashboardQueueFilters = {
 };
 
 export type DashboardQueueFilterSet = {
-  preparation?: DashboardQueueFilters;
   transmittal?: DashboardQueueFilters;
   monitoring?: DashboardQueueFilters;
 };
@@ -504,14 +503,12 @@ export async function getDashboardData(
   token: string,
   filters: DashboardQueueFilterSet & { caseList?: CaseListFilters } = {},
 ) {
-  const preparationFilters = filters.preparation ?? {};
   const transmittalFilters = filters.transmittal ?? {};
   const monitoringFilters = filters.monitoring ?? {};
   const caseListFilters = filters.caseList ?? {};
 
   const [
     summary,
-    preparationQueue,
     transmittalQueue,
     monitoringQueue,
     cases,
@@ -519,13 +516,6 @@ export async function getDashboardData(
     managementSummary,
   ] = await Promise.all([
     requestJson<CaseSummary>("/cases/summary", { token }),
-    getQueue("preparation", token, {
-      search: preparationFilters.search,
-      owner: preparationFilters.owner,
-      sort: preparationFilters.sort ?? "days_in_stage",
-      order: preparationFilters.order ?? "desc",
-      limit: preparationFilters.limit ?? 8,
-    }),
     getQueue("transmittal", token, {
       search: transmittalFilters.search,
       owner: transmittalFilters.owner,
@@ -563,7 +553,6 @@ export async function getDashboardData(
 
   return {
     summary,
-    preparationQueue,
     transmittalQueue,
     monitoringQueue,
     cases,

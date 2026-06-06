@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import {
   Table,
@@ -64,10 +65,37 @@ const QUEUE_LABELS: Record<string, string> = {
 };
 
 const QUEUE_HREFS: Record<string, string> = {
-  preparation: "/queues/preparation",
   transmittal: "/queues/transmittal",
   monitoring: "/queues/monitoring",
 };
+
+function QueueLink({
+  queue,
+  className,
+  style,
+  children,
+}: {
+  queue: string;
+  className: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  const href = QUEUE_HREFS[queue];
+
+  if (!href) {
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <Link href={href} className={className} style={style}>
+      {children}
+    </Link>
+  );
+}
 
 export function ManagementPageView({
   aging,
@@ -119,9 +147,9 @@ export function ManagementPageView({
         </div>
         <div className="grid grid-cols-3 gap-[0.8rem]">
           {summary.queues.map((q) => (
-            <Link
+            <QueueLink
               key={q.queue}
-              href={QUEUE_HREFS[q.queue] ?? "/queues/preparation"}
+              queue={q.queue}
               className="rounded-[24px] border border-line bg-surface p-[1rem] no-underline [backdrop-filter:blur(14px)]"
             >
               <p className="mb-[0.2rem] font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
@@ -159,7 +187,7 @@ export function ManagementPageView({
                   </strong>
                 </div>
               </div>
-            </Link>
+            </QueueLink>
           ))}
         </div>
       </section>
@@ -210,9 +238,9 @@ export function ManagementPageView({
             <h3>Delayed by queue</h3>
             <div className="aging-list">
               {Object.entries(aging.delayed_by_queue).map(([queue, count]) => (
-                <Link
+                <QueueLink
                   key={queue}
-                  href={QUEUE_HREFS[queue] ?? "/queues/preparation"}
+                  queue={queue}
                   className="aging-row rounded-[8px] border border-transparent px-[0.6rem] py-[0.55rem] no-underline transition-colors"
                   style={{
                     background:
@@ -227,7 +255,7 @@ export function ManagementPageView({
                   >
                     {count}
                   </strong>
-                </Link>
+                </QueueLink>
               ))}
             </div>
             <p className="mt-[0.9rem] text-[0.84rem] text-muted">

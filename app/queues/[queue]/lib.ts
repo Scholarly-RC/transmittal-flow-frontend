@@ -1,6 +1,6 @@
 import type { QueueItem } from "@/lib/api";
 
-export type QueueSlug = "preparation" | "transmittal" | "monitoring";
+export type QueueSlug = "transmittal" | "monitoring";
 export type QueueQueryParams = Record<string, string | string[] | undefined>;
 
 export const OWNER_OPTIONS = [
@@ -18,11 +18,6 @@ export const QUEUE_META: Record<
   QueueSlug,
   { title: string; description: string; path: string }
 > = {
-  preparation: {
-    title: "Preparation Queue",
-    description: "Cases requiring claims preparation or correction action.",
-    path: "/queues/preparation",
-  },
   transmittal: {
     title: "Transmittal Queue",
     description:

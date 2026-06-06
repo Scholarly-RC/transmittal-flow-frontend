@@ -3,12 +3,13 @@ import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import type { AuthUser } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { QueueNotifier } from "./QueueNotifier";
 
 export type ActivePage =
   | "dashboard"
   | "kanban"
   | "case-detail"
-  | "queues-preparation"
+  | "queues"
   | "queues-transmittal"
   | "queues-monitoring"
   | "management"
@@ -16,15 +17,6 @@ export type ActivePage =
   | "organizations"
   | "requests";
 
-// Roles that can see each queue in nav
-const SHOWS_PREPARATION = [
-  "REGISTRATION",
-  "BILLING",
-  "WARD",
-  "CLAIMS",
-  "CLAIMS_SUPERVISOR",
-  "MANAGEMENT",
-];
 const SHOWS_TRANSMITTAL = ["LIAISON", "MONITORING", "MANAGEMENT"];
 const SHOWS_MONITORING = ["MONITORING", "MANAGEMENT"];
 function a(page: ActivePage, target: ActivePage) {
@@ -42,27 +34,19 @@ export function SidebarNav({
   const isManagement = role === "MANAGEMENT";
   const isSuperadmin = user.is_superadmin;
 
-  const showPrep = SHOWS_PREPARATION.includes(role);
   const showTransmittal = SHOWS_TRANSMITTAL.includes(role);
   const showMonitoring = SHOWS_MONITORING.includes(role);
-  const queueCount = [showPrep, showTransmittal, showMonitoring].filter(
-    Boolean,
-  ).length;
+  const queueCount = [showTransmittal, showMonitoring].filter(Boolean).length;
   const hasMultipleQueues = queueCount > 1;
+  const primaryQueue = showTransmittal
+    ? "/queues/transmittal"
+    : "/queues/monitoring";
 
-  const primaryQueue = showPrep
-    ? "/queues/preparation"
-    : showTransmittal
-      ? "/queues/transmittal"
-      : "/queues/monitoring";
+  const singleQueueLabel = showTransmittal
+    ? "Transmittal Queue"
+    : "Monitoring Queue";
 
-  const singleQueueLabel = showPrep
-    ? "Preparation Queue"
-    : showTransmittal
-      ? "Transmittal Queue"
-      : "Monitoring Queue";
-
-  const queuesActive = activePage.startsWith("queues-");
+  const queuesActive = activePage === "queues" || activePage.startsWith("queues-");
   const kanbanActive = a(activePage, "kanban");
   const dashboardHref = isSuperadmin ? "/admin" : "/";
 
@@ -74,6 +58,7 @@ export function SidebarNav({
 
   return (
     <aside className="sticky top-4 grid gap-3 rounded-[24px] border border-line bg-sidebar p-[0.85rem] shadow-[var(--shadow)] [backdrop-filter:blur(14px)] max-[1080px]:static">
+      <QueueNotifier role={role} />
       <div>
         <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
           Transmittal Flow
@@ -92,11 +77,12 @@ export function SidebarNav({
           Dashboard
         </Link>
 
+        <Link href="/kanban" className={sidebarLinkClass(kanbanActive)}>
+          Kanban
+        </Link>
+
         {queueCount > 0 && (
           <>
-            <Link href="/kanban" className={sidebarLinkClass(kanbanActive)}>
-              Kanban
-            </Link>
             <Link
               href={primaryQueue}
               className={sidebarLinkClass(
@@ -104,7 +90,7 @@ export function SidebarNav({
                   ? queuesActive
                   : a(
                       activePage,
-                      `queues-${showPrep ? "preparation" : showTransmittal ? "transmittal" : "monitoring"}` as ActivePage,
+                      `queues-${showTransmittal ? "transmittal" : "monitoring"}` as ActivePage,
                     ),
               )}
             >
@@ -112,16 +98,6 @@ export function SidebarNav({
             </Link>
             {hasMultipleQueues && (
               <div className="mt-[0.15rem] mb-[0.3rem] grid gap-[0.35rem] border-l border-l-[var(--line)] pl-[0.6rem] [border-left-style:dashed]">
-                {showPrep && (
-                  <Link
-                    href="/queues/preparation"
-                    className={sidebarSubLinkClass(
-                      a(activePage, "queues-preparation"),
-                    )}
-                  >
-                    Preparation
-                  </Link>
-                )}
                 {showTransmittal && (
                   <Link
                     href="/queues/transmittal"
