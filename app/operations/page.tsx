@@ -74,13 +74,15 @@ export default async function ManagementPage() {
           />
         </Suspense>
 
-        <SidebarNav user={currentUser} activePage="management" />
+        <SidebarNav user={currentUser} activePage="operations" />
 
-        <ManagementPageView
-          aging={aging}
-          summary={summary}
-          stuckCases={stuckCases}
-        />
+        <div className="min-w-0">
+          <ManagementPageView
+            aging={aging}
+            summary={summary}
+            stuckCases={stuckCases}
+          />
+        </div>
       </div>
     );
   } catch (error) {

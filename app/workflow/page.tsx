@@ -22,7 +22,7 @@ function toLimit(value: string | string[] | undefined) {
   return parsed;
 }
 
-export default async function KanbanPage({ searchParams }: KanbanPageProps) {
+export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
   const token = await getAccessToken();
   if (!token) redirect("/login");
 
@@ -79,7 +79,7 @@ export default async function KanbanPage({ searchParams }: KanbanPageProps) {
           />
         </Suspense>
         <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
-          <SidebarNav user={currentUser} activePage="kanban" />
+          <SidebarNav user={currentUser} activePage="workflow" />
           <div className="pt-4 max-[1080px]:pt-0">
             <KanbanPageView
               currentUser={currentUser}

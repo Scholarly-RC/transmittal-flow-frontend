@@ -1,6 +1,6 @@
 "use server";
 
-import type { KanbanTransitionResult } from "@/app/kanban/types";
+import type { KanbanTransitionResult } from "@/app/workflow/types";
 import type { CaseDetail } from "@/lib/api";
 import {
   ApiError,

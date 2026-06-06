@@ -7,18 +7,12 @@ import { QueueNotifier } from "./QueueNotifier";
 
 export type ActivePage =
   | "dashboard"
-  | "kanban"
+  | "workflow"
   | "case-detail"
-  | "queues"
-  | "queues-transmittal"
-  | "queues-monitoring"
-  | "management"
+  | "operations"
   | "users"
   | "organizations"
   | "requests";
-
-const SHOWS_TRANSMITTAL = ["LIAISON", "MONITORING", "MANAGEMENT"];
-const SHOWS_MONITORING = ["MONITORING", "MANAGEMENT"];
 function a(page: ActivePage, target: ActivePage) {
   return page === target;
 }
@@ -33,28 +27,11 @@ export function SidebarNav({
   const role = user.role;
   const isManagement = role === "MANAGEMENT";
   const isSuperadmin = user.is_superadmin;
-
-  const showTransmittal = SHOWS_TRANSMITTAL.includes(role);
-  const showMonitoring = SHOWS_MONITORING.includes(role);
-  const queueCount = [showTransmittal, showMonitoring].filter(Boolean).length;
-  const hasMultipleQueues = queueCount > 1;
-  const primaryQueue = showTransmittal
-    ? "/queues/transmittal"
-    : "/queues/monitoring";
-
-  const singleQueueLabel = showTransmittal
-    ? "Transmittal Queue"
-    : "Monitoring Queue";
-
-  const queuesActive = activePage === "queues" || activePage.startsWith("queues-");
-  const kanbanActive = a(activePage, "kanban");
+  const workflowActive = a(activePage, "workflow");
   const dashboardHref = isSuperadmin ? "/admin" : "/";
 
   const sidebarLinkClass = (isActive: boolean) =>
     cn("sidebar-link", isActive && "sidebar-link-active");
-
-  const sidebarSubLinkClass = (isActive: boolean) =>
-    cn("sidebar-sublink", isActive && "sidebar-sublink-active");
 
   return (
     <aside className="sticky top-4 grid gap-3 rounded-[24px] border border-line bg-sidebar p-[0.85rem] shadow-[var(--shadow)] [backdrop-filter:blur(14px)] max-[1080px]:static">
@@ -77,59 +54,17 @@ export function SidebarNav({
           Dashboard
         </Link>
 
-        <Link href="/kanban" className={sidebarLinkClass(kanbanActive)}>
-          Kanban
+        <Link href="/workflow" className={sidebarLinkClass(workflowActive)}>
+          Workflow
         </Link>
-
-        {queueCount > 0 && (
-          <>
-            <Link
-              href={primaryQueue}
-              className={sidebarLinkClass(
-                hasMultipleQueues
-                  ? queuesActive
-                  : a(
-                      activePage,
-                      `queues-${showTransmittal ? "transmittal" : "monitoring"}` as ActivePage,
-                    ),
-              )}
-            >
-              {hasMultipleQueues ? "Queues" : singleQueueLabel}
-            </Link>
-            {hasMultipleQueues && (
-              <div className="mt-[0.15rem] mb-[0.3rem] grid gap-[0.35rem] border-l border-l-[var(--line)] pl-[0.6rem] [border-left-style:dashed]">
-                {showTransmittal && (
-                  <Link
-                    href="/queues/transmittal"
-                    className={sidebarSubLinkClass(
-                      a(activePage, "queues-transmittal"),
-                    )}
-                  >
-                    Transmittal
-                  </Link>
-                )}
-                {showMonitoring && (
-                  <Link
-                    href="/queues/monitoring"
-                    className={sidebarSubLinkClass(
-                      a(activePage, "queues-monitoring"),
-                    )}
-                  >
-                    Monitoring
-                  </Link>
-                )}
-              </div>
-            )}
-          </>
-        )}
 
         {isManagement && (
           <>
             <Link
-              href="/management"
-              className={sidebarLinkClass(a(activePage, "management"))}
+              href="/operations"
+              className={sidebarLinkClass(a(activePage, "operations"))}
             >
-              Management
+              Operations
             </Link>
             {!isSuperadmin && (
               <Link

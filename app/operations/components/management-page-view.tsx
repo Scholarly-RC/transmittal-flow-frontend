@@ -1,4 +1,3 @@
-import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import {
   Table,
@@ -64,55 +63,22 @@ const QUEUE_LABELS: Record<string, string> = {
   monitoring: "Monitoring",
 };
 
-const QUEUE_HREFS: Record<string, string> = {
-  transmittal: "/queues/transmittal",
-  monitoring: "/queues/monitoring",
-};
-
-function QueueLink({
-  queue,
-  className,
-  style,
-  children,
-}: {
-  queue: string;
-  className: string;
-  style?: CSSProperties;
-  children: ReactNode;
-}) {
-  const href = QUEUE_HREFS[queue];
-
-  if (!href) {
-    return (
-      <div className={className} style={style}>
-        {children}
-      </div>
-    );
-  }
-
-  return (
-    <Link href={href} className={className} style={style}>
-      {children}
-    </Link>
-  );
-}
-
 export function ManagementPageView({
   aging,
   summary,
   stuckCases,
 }: ManagementPageViewProps) {
   return (
-    <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+    <main className="min-w-0 w-full max-w-[1750px] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
       <section className="hero-panel mb-[0.25rem] grid gap-6">
         <div className="hero-accent-orb" />
         <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] items-stretch gap-4 max-[1080px]:grid-cols-1">
           <div className="animate-[revealUp_520ms_ease_both]">
             <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
-              Management
+              Operations
             </p>
             <h1 className="mt-[0.35rem] mb-[0.5rem] text-[clamp(2rem,3.8vw,3.4rem)] leading-[0.98] tracking-[-0.05em]">
-              Pipeline overview.
+              Operations overview.
             </h1>
             <p className="max-w-[48ch] leading-[1.45] text-ink-soft">
               Queue health, aging, and longest-waiting cases across the entire
@@ -145,11 +111,10 @@ export function ManagementPageView({
             <h2>Stage breakdown</h2>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-[0.8rem]">
+        <div className="grid grid-cols-3 gap-[0.8rem] max-[1320px]:grid-cols-2 max-[840px]:grid-cols-1">
           {summary.queues.map((q) => (
-            <QueueLink
+            <div
               key={q.queue}
-              queue={q.queue}
               className="rounded-[24px] border border-line bg-surface p-[1rem] no-underline [backdrop-filter:blur(14px)]"
             >
               <p className="mb-[0.2rem] font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
@@ -187,7 +152,7 @@ export function ManagementPageView({
                   </strong>
                 </div>
               </div>
-            </QueueLink>
+            </div>
           ))}
         </div>
       </section>
@@ -238,9 +203,8 @@ export function ManagementPageView({
             <h3>Delayed by queue</h3>
             <div className="aging-list">
               {Object.entries(aging.delayed_by_queue).map(([queue, count]) => (
-                <QueueLink
+                <div
                   key={queue}
-                  queue={queue}
                   className="aging-row rounded-[8px] border border-transparent px-[0.6rem] py-[0.55rem] no-underline transition-colors"
                   style={{
                     background:
@@ -255,7 +219,7 @@ export function ManagementPageView({
                   >
                     {count}
                   </strong>
-                </QueueLink>
+                </div>
               ))}
             </div>
             <p className="mt-[0.9rem] text-[0.84rem] text-muted">
@@ -276,7 +240,7 @@ export function ManagementPageView({
           <p className="text-[0.84rem] text-muted">Top 10 across all queues</p>
         </div>
 
-        <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
+        <div className="min-w-0 overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
           <Table className="w-full border-collapse">
             <TableHeader>
               <TableRow>

@@ -60,7 +60,7 @@ function redirectCaseNotice(caseId: string, message: string): never {
 }
 
 export async function createCaseAction(formData: FormData) {
-  const token = await requireNonSuperadmin("/kanban");
+  const token = await requireNonSuperadmin("/workflow");
 
   try {
     await createCase(token, {
@@ -82,12 +82,12 @@ export async function createCaseAction(formData: FormData) {
     });
   } catch (error) {
     if (error instanceof ApiError) {
-      redirect(withMessage("/kanban", "error", error.message));
+      redirect(withMessage("/workflow", "error", error.message));
     }
-    redirect(withMessage("/kanban", "error", "Unable to create case."));
+    redirect(withMessage("/workflow", "error", "Unable to create case."));
   }
 
-  redirect(withMessage("/kanban", "notice", "Case created successfully."));
+  redirect(withMessage("/workflow", "notice", "Case created successfully."));
 }
 
 export async function admitCaseAction(formData: FormData) {

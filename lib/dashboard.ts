@@ -1,5 +1,5 @@
 import type { CaseSummary } from "@/lib/api";
-import type { MetricCard, RoleHero, RoleQueueCta } from "@/types/dashboard";
+import type { MetricCard, RoleHero } from "@/types/dashboard";
 
 export function getRoleCards(role: string, s: CaseSummary): MetricCard[] {
   switch (role) {
@@ -113,11 +113,6 @@ export function getRoleHero(role: string): RoleHero {
   }
 }
 
-const ROLE_QUEUE: Partial<Record<string, RoleQueueCta>> = {
-  LIAISON: { href: "/queues/transmittal", label: "Open Transmittal Queue" },
-  MONITORING: { href: "/queues/monitoring", label: "Open Monitoring Queue" },
-};
-
-export function getRoleQueueCta(role: string): RoleQueueCta | undefined {
-  return ROLE_QUEUE[role];
+export function getRoleQueueCta(_role: string) {
+  return undefined;
 }

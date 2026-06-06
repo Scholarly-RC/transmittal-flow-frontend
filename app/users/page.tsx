@@ -39,11 +39,13 @@ export default async function UsersPage() {
 
         <SidebarNav user={currentUser} activePage="users" />
 
-        <UsersPageView
-          users={users}
-          total={total}
-          currentUserId={currentUser.id}
-        />
+        <div className="min-w-0">
+          <UsersPageView
+            users={users}
+            total={total}
+            currentUserId={currentUser.id}
+          />
+        </div>
       </div>
     );
   } catch (error) {

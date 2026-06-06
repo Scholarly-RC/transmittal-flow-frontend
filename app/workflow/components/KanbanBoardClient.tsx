@@ -84,7 +84,7 @@ export function KanbanBoardClient({
     }
 
     const query = params.toString();
-    return query ? `/kanban?${query}` : "/kanban";
+    return query ? `/workflow?${query}` : "/workflow";
   }
 
   return (
@@ -94,7 +94,7 @@ export function KanbanBoardClient({
           <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
             Workflow Board
           </p>
-          <h1 className="mt-[0.2rem] mb-0 text-[1.35rem]">Kanban</h1>
+          <h1 className="mt-[0.2rem] mb-0 text-[1.35rem]">Workflow</h1>
           <p className="text-[0.84rem] text-muted">
             Drag a case card into a new status lane. Required transitions open a
             confirmation form before commit.

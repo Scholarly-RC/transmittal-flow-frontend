@@ -14,7 +14,7 @@ export function UsersPageView({
   currentUserId,
 }: UsersPageViewProps) {
   return (
-    <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+    <main className="min-w-0 w-full max-w-[1750px] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
       <section className="hero-panel mb-[0.25rem] grid gap-6">
         <div className="hero-accent-orb" />
         <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] items-stretch gap-4 max-[1080px]:grid-cols-1">
@@ -50,7 +50,9 @@ export function UsersPageView({
           <p className="text-[0.84rem] text-muted">{total} total</p>
         </div>
 
-        <UsersTable users={users} currentUserId={currentUserId} />
+        <div className="min-w-0">
+          <UsersTable users={users} currentUserId={currentUserId} />
+        </div>
       </section>
     </main>
   );

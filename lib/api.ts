@@ -399,19 +399,6 @@ export async function getQueue(
   });
 }
 
-export type DashboardQueueFilters = {
-  search?: string;
-  owner?: string;
-  sort?: "last_updated_at" | "days_in_stage";
-  order?: "asc" | "desc";
-  limit?: number;
-};
-
-export type DashboardQueueFilterSet = {
-  transmittal?: DashboardQueueFilters;
-  monitoring?: DashboardQueueFilters;
-};
-
 export type CaseListFilters = {
   search?: string;
   main_status?: string;
@@ -499,66 +486,9 @@ type ReroutePayload = {
   action_date: string;
 };
 
-export async function getDashboardData(
-  token: string,
-  filters: DashboardQueueFilterSet & { caseList?: CaseListFilters } = {},
-) {
-  const transmittalFilters = filters.transmittal ?? {};
-  const monitoringFilters = filters.monitoring ?? {};
-  const caseListFilters = filters.caseList ?? {};
-
-  const [
-    summary,
-    transmittalQueue,
-    monitoringQueue,
-    cases,
-    managementAging,
-    managementSummary,
-  ] = await Promise.all([
-    requestJson<CaseSummary>("/cases/summary", { token }),
-    getQueue("transmittal", token, {
-      search: transmittalFilters.search,
-      owner: transmittalFilters.owner,
-      sort: transmittalFilters.sort ?? "days_in_stage",
-      order: transmittalFilters.order ?? "desc",
-      limit: transmittalFilters.limit ?? 8,
-    }),
-    getQueue("monitoring", token, {
-      search: monitoringFilters.search,
-      owner: monitoringFilters.owner,
-      sort: monitoringFilters.sort ?? "days_in_stage",
-      order: monitoringFilters.order ?? "desc",
-      limit: monitoringFilters.limit ?? 8,
-    }),
-    requestJson<CaseListResponse>("/cases", {
-      token,
-      query: {
-        search: caseListFilters.search,
-        main_status: caseListFilters.main_status,
-        sub_status: caseListFilters.sub_status,
-        owner_role: caseListFilters.owner_role,
-        ward_unit: caseListFilters.ward_unit,
-        attending_physician: caseListFilters.attending_physician,
-        admitted_from: caseListFilters.admitted_from,
-        admitted_to: caseListFilters.admitted_to,
-        discharged_from: caseListFilters.discharged_from,
-        discharged_to: caseListFilters.discharged_to,
-        transmitted_from: caseListFilters.transmitted_from,
-        transmitted_to: caseListFilters.transmitted_to,
-      },
-    }),
-    requestJson<ManagementAging>("/cases/management/aging", { token }),
-    requestJson<ManagementSummary>("/cases/management/summary", { token }),
-  ]);
-
-  return {
-    summary,
-    transmittalQueue,
-    monitoringQueue,
-    cases,
-    managementAging,
-    managementSummary,
-  };
+export async function getDashboardData(token: string) {
+  const summary = await requestJson<CaseSummary>("/cases/summary", { token });
+  return { summary };
 }
 
 export async function getCaseDetail(caseId: string, token: string) {
