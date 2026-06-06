@@ -232,7 +232,7 @@ export function getTransitionConfig(
       reason: `This card cannot be moved from ${from} to ${to}.`,
     };
   }
-  if (!transition.roles.includes(user.role)) {
+  if (!user.role || !transition.roles.includes(user.role)) {
     const allowedRoles = joinRoleNames(transition.roles);
     return {
       allowed: false,

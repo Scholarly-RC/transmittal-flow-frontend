@@ -110,12 +110,14 @@ const SortableCard = memo(function SortableCard({
   onStatusClick,
   onRequestRollback,
   canRequestRollback,
+  isReadonly = false,
 }: {
   card: KanbanCard;
   onOpenCase: (card: KanbanCard) => void;
   onStatusClick: (card: KanbanCard) => void;
   onRequestRollback: (card: KanbanCard) => void;
   canRequestRollback: boolean;
+  isReadonly?: boolean;
 }) {
   const {
     attributes,
@@ -132,7 +134,7 @@ const SortableCard = memo(function SortableCard({
         <article
           ref={setNodeRef}
           style={{ transform: CSS.Transform.toString(transform), transition }}
-          className={`grid cursor-grab gap-[0.4rem] rounded-[14px] border border-line border-l-[4px] bg-card p-[0.45rem] transition-[border-color,box-shadow,background-color] duration-150 hover:bg-[color-mix(in_oklab,var(--card)_82%,var(--accent)_18%)] hover:shadow-[0_8px_20px_color-mix(in_oklab,var(--ring)_16%,transparent_84%)] active:cursor-grabbing${isDragging ? " opacity-70" : ""}${
+          className={`grid gap-[0.4rem] rounded-[14px] border border-line border-l-[4px] bg-card p-[0.45rem] transition-[border-color,box-shadow,background-color] duration-150 hover:bg-[color-mix(in_oklab,var(--card)_82%,var(--accent)_18%)] hover:shadow-[0_8px_20px_color-mix(in_oklab,var(--ring)_16%,transparent_84%)]${isReadonly ? " cursor-default" : " cursor-grab active:cursor-grabbing"}${isDragging ? " opacity-70" : ""}${
             card.isReturned
               ? " border-l-[color-mix(in_oklab,var(--destructive)_80%,var(--border)_20%)] border-[color-mix(in_oklab,var(--destructive)_48%,var(--border)_52%)]"
               : card.hasDeficiency
@@ -142,8 +144,8 @@ const SortableCard = memo(function SortableCard({
           aria-label={`Drag case ${card.caseNumber}`}
           draggable={false}
           onDragStart={(event) => event.preventDefault()}
-          {...attributes}
-          {...listeners}
+          {...(isReadonly ? {} : attributes)}
+          {...(isReadonly ? {} : listeners)}
         >
           <div className="grid min-w-0 gap-[0.4rem]">
             <div className="flex items-center justify-between gap-3">
@@ -217,6 +219,7 @@ function KanbanColumn({
   onStatusClick,
   onRequestRollback,
   canRequestRollback,
+  isReadonly = false,
 }: {
   title: string;
   columnKey: KanbanColumnKey;
@@ -228,6 +231,7 @@ function KanbanColumn({
   onStatusClick: (card: KanbanCard) => void;
   onRequestRollback: (card: KanbanCard) => void;
   canRequestRollback: (card: KanbanCard) => boolean;
+  isReadonly?: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `column:${columnKey}` });
   const cardIds = useMemo(() => cards.map((card) => card.cardId), [cards]);
@@ -275,6 +279,7 @@ function KanbanColumn({
                 onStatusClick={onStatusClick}
                 onRequestRollback={onRequestRollback}
                 canRequestRollback={canRequestRollback(card)}
+                isReadonly={isReadonly}
               />
             </div>
           ))}
@@ -300,10 +305,13 @@ function buildPayload(formData: FormData, transition: PendingTransition) {
 export function KanbanBoard({
   user,
   initialCards,
+  organizationId,
 }: {
   user: AuthUser;
   initialCards: KanbanCard[];
+  organizationId?: string;
 }) {
+  const isReadonly = user.is_superadmin;
   const [activeGroup, setActiveGroup] = useState<"all" | KanbanGroupKey>("all");
   const [cards, setCards] = useState(initialCards);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
@@ -405,6 +413,7 @@ export function KanbanBoard({
   }
 
   function onDragEnd(event: DragEndEvent) {
+    if (isReadonly) return;
     setActiveCardId(null);
     setOverColumnKey(null);
     setOverCardId(null);
@@ -455,10 +464,12 @@ export function KanbanBoard({
   }
 
   function onDragStart(event: DragStartEvent) {
+    if (isReadonly) return;
     setActiveCardId(String(event.active.id));
   }
 
   function onDragOver(overId: string | null) {
+    if (isReadonly) return;
     if (!overId) {
       setOverColumnKey(null);
       setOverCardId(null);
@@ -491,6 +502,7 @@ export function KanbanBoard({
 
   function canRequestRollback(card: KanbanCard): boolean {
     if (card.columnKey === "REGISTERED") return false;
+    if (!user.role) return false;
     return [
       "REGISTRATION",
       "WARD",
@@ -576,7 +588,10 @@ export function KanbanBoard({
     setCaseDetailError(null);
     setIsCaseDetailLoading(true);
 
-    const result = await getCaseDetailForKanbanAction(card.caseId);
+    const result = await getCaseDetailForKanbanAction(
+      card.caseId,
+      organizationId,
+    );
     if (!result.ok || !result.detail) {
       setCaseDetailError(result.message ?? "Unable to load case details.");
       setIsCaseDetailLoading(false);
@@ -596,11 +611,13 @@ export function KanbanBoard({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
-        onDragStart={onDragStart}
-        onDragOver={(event) =>
-          onDragOver(event.over ? String(event.over.id) : null)
+        onDragStart={isReadonly ? undefined : onDragStart}
+        onDragOver={
+          isReadonly
+            ? undefined
+            : (event) => onDragOver(event.over ? String(event.over.id) : null)
         }
-        onDragEnd={onDragEnd}
+        onDragEnd={isReadonly ? undefined : onDragEnd}
         onDragCancel={() => {
           setActiveCardId(null);
           setOverColumnKey(null);
@@ -669,6 +686,7 @@ export function KanbanBoard({
                         onStatusClick={showStatus}
                         onRequestRollback={openRollbackConfirmation}
                         canRequestRollback={canRequestRollback}
+                        isReadonly={isReadonly}
                       />
                     ))}
                 </div>

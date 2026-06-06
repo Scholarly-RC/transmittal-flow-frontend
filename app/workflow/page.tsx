@@ -2,7 +2,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SidebarNav } from "@/app/components/SidebarNav";
 import { QueryParamToast } from "@/components/query-param-toast";
-import { ApiError, getCurrentUser, getQueue } from "@/lib/api";
+import {
+  ApiError,
+  getCurrentUser,
+  getOrganizations,
+  getQueue,
+  type Organization,
+} from "@/lib/api";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
 import { KanbanPageView } from "./components/kanban-page-view";
@@ -39,18 +45,45 @@ export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
     const transmittalLimit = toLimit(params.transmittalLimit);
     const monitoringLimit = toLimit(params.monitoringLimit);
     const currentUser = await getCurrentUser(token);
+    const requestedOrganizationId =
+      typeof params.organizationId === "string"
+        ? params.organizationId
+        : Array.isArray(params.organizationId)
+          ? (params.organizationId[0] ?? "")
+          : "";
+    let organizations: Organization[] = [];
+    let selectedOrganizationId: string | undefined;
+
+    if (currentUser.is_superadmin) {
+      const response = await getOrganizations(token);
+      organizations = response.items.filter((item) => item.is_active);
+      if (requestedOrganizationId) {
+        selectedOrganizationId = organizations.some(
+          (item) => item.id === requestedOrganizationId,
+        )
+          ? requestedOrganizationId
+          : undefined;
+      }
+      if (!selectedOrganizationId) {
+        selectedOrganizationId = organizations[0]?.id;
+      }
+    }
+
     const [preparation, transmittal, monitoring] = await Promise.all([
       getQueue("preparation", token, {
         limit: preparationLimit,
         search,
+        organization_id: selectedOrganizationId,
       }),
       getQueue("transmittal", token, {
         limit: transmittalLimit,
         search,
+        organization_id: selectedOrganizationId,
       }),
       getQueue("monitoring", token, {
         limit: monitoringLimit,
         search,
+        organization_id: selectedOrganizationId,
       }),
     ]);
 
@@ -85,6 +118,8 @@ export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
               currentUser={currentUser}
               cards={cards}
               search={search}
+              organizations={organizations}
+              selectedOrganizationId={selectedOrganizationId}
               loadMore={{
                 pageSize: PAGE_SIZE,
                 preparation: {

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -29,7 +31,7 @@ export function OrganizationsPageView({
   total,
 }: OrganizationsPageViewProps) {
   return (
-    <main className="mx-auto w-[min(1750px,calc(100vw-2rem))] max-w-[min(1750px,calc(100vw-2rem))] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
+    <main className="min-w-0 w-full max-w-[1750px] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
       <section className="hero-panel mb-[0.25rem] grid gap-6">
         <div className="hero-accent-orb" />
         <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] items-stretch gap-4 max-[1080px]:grid-cols-1">
@@ -68,7 +70,7 @@ export function OrganizationsPageView({
 
         <div className="overflow-auto rounded-[24px] border border-line bg-surface p-[0.88rem] [backdrop-filter:blur(14px)] max-[720px]:rounded-[22px]">
           <Table className="w-full border-collapse">
-            <TableHeader>
+            <TableHeader className="[&_tr]:border-line">
               <TableRow>
                 <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Name
@@ -79,10 +81,10 @@ export function OrganizationsPageView({
                 <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Created
                 </TableHead>
-                <TableHead />
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem]" />
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="[&_tr]:border-line">
               {organizations.length === 0 && (
                 <TableRow>
                   <TableCell
@@ -113,20 +115,32 @@ export function OrganizationsPageView({
                     {formatDate(organization.created_at)}
                   </TableCell>
                   <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
-                    {organization.is_active ? (
-                      <div className="flex gap-2">
-                        <BootstrapAdminForOrgModal
-                          organizationId={organization.id}
-                          organizationName={organization.name}
-                        />
-                        <DeactivateOrganizationButton
-                          organizationId={organization.id}
-                          organizationName={organization.name}
-                        />
-                      </div>
-                    ) : (
-                      <span className="text-[0.84rem] text-muted">—</span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        asChild
+                        type="button"
+                        variant="outline"
+                        className="btn-secondary-sm"
+                      >
+                        <Link
+                          href={`/users?organizationId=${encodeURIComponent(organization.id)}`}
+                        >
+                          View users
+                        </Link>
+                      </Button>
+                      {organization.is_active ? (
+                        <>
+                          <BootstrapAdminForOrgModal
+                            organizationId={organization.id}
+                            organizationName={organization.name}
+                          />
+                          <DeactivateOrganizationButton
+                            organizationId={organization.id}
+                            organizationName={organization.name}
+                          />
+                        </>
+                      ) : null}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

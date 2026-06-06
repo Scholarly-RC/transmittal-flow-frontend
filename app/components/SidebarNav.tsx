@@ -27,6 +27,8 @@ export function SidebarNav({
   const role = user.role;
   const isManagement = role === "MANAGEMENT";
   const isSuperadmin = user.is_superadmin;
+  const canAccessOperations = isManagement || isSuperadmin;
+  const canAccessUsers = isManagement || isSuperadmin;
   const workflowActive = a(activePage, "workflow");
   const dashboardHref = isSuperadmin ? "/admin" : "/";
 
@@ -58,7 +60,16 @@ export function SidebarNav({
           Workflow
         </Link>
 
-        {isManagement && (
+        {isSuperadmin && (
+          <Link
+            href="/admin/organizations"
+            className={sidebarLinkClass(a(activePage, "organizations"))}
+          >
+            Organizations
+          </Link>
+        )}
+
+        {canAccessOperations && (
           <>
             <Link
               href="/operations"
@@ -66,20 +77,12 @@ export function SidebarNav({
             >
               Operations
             </Link>
-            {!isSuperadmin && (
+            {canAccessUsers && (
               <Link
                 href="/users"
                 className={sidebarLinkClass(a(activePage, "users"))}
               >
                 Users
-              </Link>
-            )}
-            {isSuperadmin && (
-              <Link
-                href="/admin/organizations"
-                className={sidebarLinkClass(a(activePage, "organizations"))}
-              >
-                Organizations
               </Link>
             )}
           </>

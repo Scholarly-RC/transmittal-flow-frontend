@@ -15,7 +15,11 @@ export default async function CaseDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; notice?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    notice?: string;
+    organizationId?: string;
+  }>;
 }) {
   const token = await getAccessToken();
   if (!token) redirect("/login");
@@ -24,10 +28,13 @@ export default async function CaseDetailPage({
   const query = await searchParams;
   const noticeMessage = copyFromQuery(query.notice);
   const errorMessage = copyFromQuery(query.error);
+  const organizationId = query.organizationId;
 
   try {
     const currentUser = await getCurrentUser(token);
-    const detail = await getCaseDetail(id, token);
+    const detail = await getCaseDetail(id, token, {
+      organization_id: currentUser.is_superadmin ? organizationId : undefined,
+    });
 
     return (
       <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">

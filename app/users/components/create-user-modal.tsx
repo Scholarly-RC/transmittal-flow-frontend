@@ -32,7 +32,19 @@ const ROLES = [
   "MANAGEMENT",
 ];
 
-export function CreateUserModal() {
+type CreateUserModalProps = {
+  organizationId?: string;
+  redirectPath?: string;
+  title?: string;
+  description?: string;
+};
+
+export function CreateUserModal({
+  organizationId,
+  redirectPath = "/users",
+  title = "Create user",
+  description = "Add a new staff account with an initial role and password.",
+}: CreateUserModalProps) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -42,16 +54,22 @@ export function CreateUserModal() {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Create user</AlertDialogTitle>
-          <AlertDialogDescription>
-            Add a new staff account with an initial role and password.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
 
         <form
           action={createUserAction}
           className="grid gap-[0.45rem] rounded-[14px] border border-line bg-panel-muted p-[0.75rem]"
         >
+          <Input type="hidden" name="redirect_path" value={redirectPath} />
+          {organizationId ? (
+            <Input
+              type="hidden"
+              name="organization_id"
+              value={organizationId}
+            />
+          ) : null}
           <div className="grid grid-cols-2 gap-[0.55rem] max-[720px]:grid-cols-1">
             <Label className="grid gap-[0.26rem] font-mono text-[0.74rem] text-muted uppercase">
               Name

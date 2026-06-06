@@ -1,7 +1,10 @@
 import type { CaseSummary } from "@/lib/api";
 import type { MetricCard, RoleHero } from "@/types/dashboard";
 
-export function getRoleCards(role: string, s: CaseSummary): MetricCard[] {
+export function getRoleCards(
+  role: string | null,
+  s: CaseSummary,
+): MetricCard[] {
   switch (role) {
     case "WARD":
       return [
@@ -68,7 +71,7 @@ export function getRoleCards(role: string, s: CaseSummary): MetricCard[] {
   }
 }
 
-export function getRoleHero(role: string): RoleHero {
+export function getRoleHero(role: string | null): RoleHero {
   switch (role) {
     case "WARD":
       return {
@@ -113,6 +116,6 @@ export function getRoleHero(role: string): RoleHero {
   }
 }
 
-export function getRoleQueueCta(_role: string) {
+export function getRoleQueueCta(_role: string | null) {
   return undefined;
 }

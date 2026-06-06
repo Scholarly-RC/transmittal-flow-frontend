@@ -1,48 +1,84 @@
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { SidebarNav } from "@/app/components/SidebarNav";
-import { QueryParamToast } from "@/components/query-param-toast";
+import { AppShell } from "@/app/components/app-shell";
 import {
   ApiError,
   getCurrentUser,
   getManagementAging,
   getManagementSummary,
+  getOrganizations,
   getQueue,
+  type Organization,
 } from "@/lib/api";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
 import { ManagementErrorPanel } from "./components/management-error-panel";
 import { ManagementPageView } from "./components/management-page-view";
 
-export default async function ManagementPage() {
+export default async function ManagementPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const token = await getAccessToken();
   if (!token) redirect("/login");
 
   try {
+    const params = (await searchParams) ?? {};
     const currentUser = await getCurrentUser(token);
+    const requestedOrganizationId =
+      typeof params.organizationId === "string"
+        ? params.organizationId
+        : Array.isArray(params.organizationId)
+          ? (params.organizationId[0] ?? "")
+          : "";
 
-    if (currentUser.role !== "MANAGEMENT") {
+    if (currentUser.role !== "MANAGEMENT" && !currentUser.is_superadmin) {
       redirect("/");
+    }
+
+    let organizations: Organization[] = [];
+    let selectedOrganizationId: string | undefined;
+
+    if (currentUser.is_superadmin) {
+      const response = await getOrganizations(token);
+      organizations = response.items.filter((item) => item.is_active);
+      if (requestedOrganizationId) {
+        selectedOrganizationId = organizations.some(
+          (item) => item.id === requestedOrganizationId,
+        )
+          ? requestedOrganizationId
+          : undefined;
+      }
+      if (!selectedOrganizationId) {
+        selectedOrganizationId = organizations[0]?.id;
+      }
     }
 
     const [aging, summary, prepQueue, transmitQueue, monitorQueue] =
       await Promise.all([
-        getManagementAging(token),
-        getManagementSummary(token),
+        getManagementAging(token, {
+          organization_id: selectedOrganizationId,
+        }),
+        getManagementSummary(token, {
+          organization_id: selectedOrganizationId,
+        }),
         getQueue("preparation", token, {
           sort: "days_in_stage",
           order: "desc",
           limit: 10,
+          organization_id: selectedOrganizationId,
         }),
         getQueue("transmittal", token, {
           sort: "days_in_stage",
           order: "desc",
           limit: 10,
+          organization_id: selectedOrganizationId,
         }),
         getQueue("monitoring", token, {
           sort: "days_in_stage",
           order: "desc",
           limit: 10,
+          organization_id: selectedOrganizationId,
         }),
       ]);
 
@@ -64,26 +100,27 @@ export default async function ManagementPage() {
       .slice(0, 10);
 
     return (
-      <div className="grid w-full grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-4 pt-[1.2rem] pb-[2.5rem] max-[1080px]:grid-cols-1 max-[1080px]:px-2 max-[1080px]:pt-[0.85rem] max-[720px]:pt-[0.85rem]">
-        <Suspense>
-          <QueryParamToast
-            queryKey="error"
-            title="Error"
-            fallbackMessage="An error occurred."
-            kind="error"
-          />
-        </Suspense>
-
-        <SidebarNav user={currentUser} activePage="operations" />
-
-        <div className="min-w-0">
-          <ManagementPageView
-            aging={aging}
-            summary={summary}
-            stuckCases={stuckCases}
-          />
-        </div>
-      </div>
+      <AppShell
+        user={currentUser}
+        activePage="operations"
+        toasts={[
+          {
+            queryKey: "error",
+            title: "Error",
+            fallbackMessage: "An error occurred.",
+            kind: "error",
+          },
+        ]}
+      >
+        <ManagementPageView
+          aging={aging}
+          summary={summary}
+          stuckCases={stuckCases}
+          currentUser={currentUser}
+          organizations={organizations}
+          selectedOrganizationId={selectedOrganizationId}
+        />
+      </AppShell>
     );
   } catch (error) {
     if (isNextRedirectError(error)) {

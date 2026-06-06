@@ -51,9 +51,11 @@ function formatDate(iso: string) {
 export function UsersTable({
   users,
   currentUserId,
+  redirectPath = "/users",
 }: {
   users: AuthUser[];
   currentUserId: string;
+  redirectPath?: string;
 }) {
   const [editTarget, setEditTarget] = useState<AuthUser | null>(null);
 
@@ -102,7 +104,7 @@ export function UsersTable({
                 </TableCell>
                 <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                   <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel-soft px-[0.6rem] py-[0.3rem] font-mono text-[0.7rem] tracking-[0.04em] uppercase">
-                    {user.role}
+                    {user.role ?? "SUPERADMIN"}
                   </span>
                 </TableCell>
                 <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
@@ -151,6 +153,7 @@ export function UsersTable({
               className="mt-1 grid gap-[0.65rem]"
             >
               <Input type="hidden" name="user_id" value={editTarget.id} />
+              <Input type="hidden" name="redirect_path" value={redirectPath} />
 
               <Label className="grid gap-[0.26rem]">
                 <span className="font-mono text-[0.74rem] text-muted uppercase">
@@ -168,22 +171,28 @@ export function UsersTable({
                 <span className="font-mono text-[0.74rem] text-muted uppercase">
                   Role
                 </span>
-                <Select
-                  name="role"
-                  defaultValue={editTarget.role}
-                  disabled={editTarget.id === currentUserId}
-                >
-                  <SelectTrigger className="input-soft h-[2.25rem] w-full">
-                    <SelectValue placeholder="Role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ROLES.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {r}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {editTarget.role ? (
+                  <Select
+                    name="role"
+                    defaultValue={editTarget.role}
+                    disabled={editTarget.id === currentUserId}
+                  >
+                    <SelectTrigger className="input-soft h-[2.25rem] w-full">
+                      <SelectValue placeholder="Role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ROLES.map((r) => (
+                        <SelectItem key={r} value={r}>
+                          {r}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <div className="rounded-[10px] border border-line bg-panel-soft px-[0.7rem] py-[0.6rem] text-[0.8rem] text-ink-soft">
+                    Roleless superadmin account.
+                  </div>
+                )}
                 {editTarget.id === currentUserId && (
                   <p className="mt-[0.15rem] text-[0.78rem] text-[#7b2430]">
                     Cannot change your own role.

@@ -31,11 +31,13 @@ function sumFields(
   return fields.reduce((acc, f) => acc + (summary[f] as number), 0);
 }
 
-export function QueueNotifier({ role }: { role: string }) {
+export function QueueNotifier({ role }: { role: string | null }) {
   const prevCount = useRef<number | null>(null);
 
   useEffect(() => {
-    const fields = ROLE_FIELDS[role];
+    if (!role) return;
+    const roleKey = role;
+    const fields = ROLE_FIELDS[roleKey];
     if (!fields) return;
 
     async function poll() {
@@ -48,7 +50,7 @@ export function QueueNotifier({ role }: { role: string }) {
         if (prevCount.current !== null && count > prevCount.current) {
           const diff = count - prevCount.current;
           toast.info(
-            `${diff} new case${diff > 1 ? "s" : ""} in your ${ROLE_LABEL[role] ?? role} queue`,
+            `${diff} new case${diff > 1 ? "s" : ""} in your ${ROLE_LABEL[roleKey] ?? roleKey} queue`,
           );
         }
         prevCount.current = count;

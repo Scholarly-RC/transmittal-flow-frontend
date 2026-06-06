@@ -1,4 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -7,16 +18,25 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { ManagementAging, ManagementSummary, QueueItem } from "@/lib/api";
+import type {
+  AuthUser,
+  ManagementAging,
+  ManagementSummary,
+  Organization,
+  QueueItem,
+} from "@/lib/api";
 
 type StuckCase = QueueItem & {
   queueName: "preparation" | "transmittal" | "monitoring";
 };
 
 type ManagementPageViewProps = {
+  currentUser: AuthUser;
   aging: ManagementAging;
   summary: ManagementSummary;
   stuckCases: StuckCase[];
+  organizations: Organization[];
+  selectedOrganizationId?: string;
 };
 
 function agingColor(minDays: number): string {
@@ -64,10 +84,26 @@ const QUEUE_LABELS: Record<string, string> = {
 };
 
 export function ManagementPageView({
+  currentUser,
   aging,
   summary,
   stuckCases,
+  organizations,
+  selectedOrganizationId,
 }: ManagementPageViewProps) {
+  const router = useRouter();
+  const isSuperadmin = currentUser.is_superadmin;
+  const selectedOrganizationName = useMemo(
+    () =>
+      organizations.find((item) => item.id === selectedOrganizationId)?.name ??
+      "Selected organization",
+    [organizations, selectedOrganizationId],
+  );
+  const caseHrefSuffix =
+    isSuperadmin && selectedOrganizationId
+      ? `?organizationId=${encodeURIComponent(selectedOrganizationId)}`
+      : "";
+
   return (
     <main className="min-w-0 w-full max-w-[1750px] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
       <section className="hero-panel mb-[0.25rem] grid gap-6">
@@ -84,8 +120,45 @@ export function ManagementPageView({
               Queue health, aging, and longest-waiting cases across the entire
               claims pipeline.
             </p>
+            {isSuperadmin && selectedOrganizationId ? (
+              <p className="mt-[0.8rem] font-mono text-[0.74rem] tracking-[0.04em] text-muted uppercase">
+                Viewing {selectedOrganizationName}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-[0.85rem]">
+            {isSuperadmin ? (
+              <div className="grid gap-1 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]">
+                <span className="font-mono text-[0.72rem] tracking-[0.04em] text-muted uppercase">
+                  Organization
+                </span>
+                <Select
+                  value={selectedOrganizationId}
+                  onValueChange={(nextValue) => {
+                    const params = new URLSearchParams();
+                    if (nextValue) {
+                      params.set("organizationId", nextValue);
+                    }
+                    const query = params.toString();
+                    router.replace(
+                      query ? `/operations?${query}` : "/operations",
+                    );
+                  }}
+                  disabled={organizations.length === 0}
+                >
+                  <SelectTrigger className="h-[2.45rem] rounded-[12px] border border-line bg-panel-strong">
+                    <SelectValue placeholder="Select organization" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {organizations.map((organization) => (
+                      <SelectItem key={organization.id} value={organization.id}>
+                        {organization.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
             <div className="grid grid-cols-2 gap-[0.55rem]">
               <article className="flex min-h-[102px] flex-col justify-between gap-0 rounded-[24px] border border-line bg-surface p-[0.85rem] [backdrop-filter:blur(14px)]">
                 <span>Active Cases</span>
@@ -279,7 +352,7 @@ export function ManagementPageView({
                 <TableRow key={item.id}>
                   <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <Link
-                      href={`/cases/${item.case_id}`}
+                      href={`/cases/${item.case_id}${caseHrefSuffix}`}
                       className="inline-flex items-center gap-[0.35rem] font-semibold text-accent-clay"
                     >
                       {item.case_number}

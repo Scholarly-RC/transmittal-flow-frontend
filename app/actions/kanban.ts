@@ -276,7 +276,10 @@ export async function transitionCaseOnKanbanAction(
   return transitionCaseOnKanbanActionV2(caseId, from, to, payload);
 }
 
-export async function getCaseDetailForKanbanAction(caseId: string): Promise<{
+export async function getCaseDetailForKanbanAction(
+  caseId: string,
+  organizationId?: string,
+): Promise<{
   ok: boolean;
   detail?: CaseDetail;
   message?: string;
@@ -287,7 +290,9 @@ export async function getCaseDetailForKanbanAction(caseId: string): Promise<{
   }
 
   try {
-    const detail = await getCaseDetail(caseId, token);
+    const detail = await getCaseDetail(caseId, token, {
+      organization_id: organizationId,
+    });
     return { ok: true, detail };
   } catch (error) {
     if (error instanceof ApiError) {

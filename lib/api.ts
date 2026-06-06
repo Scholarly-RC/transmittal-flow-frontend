@@ -22,7 +22,7 @@ export type AuthUser = {
   id: string;
   organization_id: string;
   username: string;
-  role: string;
+  role: string | null;
   name: string | null;
   is_superadmin: boolean;
   is_active: boolean;
@@ -270,6 +270,7 @@ type QueueName = "preparation" | "transmittal" | "monitoring";
 type QueueParams = {
   search?: string;
   owner?: string;
+  organization_id?: string;
   sort?: "last_updated_at" | "days_in_stage";
   order?: "asc" | "desc";
   limit?: number;
@@ -391,6 +392,7 @@ export async function getQueue(
     query: {
       search: params.search,
       owner: params.owner,
+      organization_id: params.organization_id,
       sort: params.sort ?? "days_in_stage",
       order: params.order ?? "desc",
       limit: params.limit ?? 50,
@@ -491,8 +493,17 @@ export async function getDashboardData(token: string) {
   return { summary };
 }
 
-export async function getCaseDetail(caseId: string, token: string) {
-  return requestJson<CaseDetail>(`/cases/${caseId}`, { token });
+export async function getCaseDetail(
+  caseId: string,
+  token: string,
+  params: { organization_id?: string } = {},
+) {
+  return requestJson<CaseDetail>(`/cases/${caseId}`, {
+    token,
+    query: {
+      organization_id: params.organization_id,
+    },
+  });
 }
 
 export async function createCase(token: string, payload: CaseCreatePayload) {
@@ -750,12 +761,28 @@ export async function rejectRollbackRequest(
   );
 }
 
-export async function getManagementAging(token: string) {
-  return requestJson<ManagementAging>("/cases/management/aging", { token });
+export async function getManagementAging(
+  token: string,
+  params: { organization_id?: string } = {},
+) {
+  return requestJson<ManagementAging>("/cases/management/aging", {
+    token,
+    query: {
+      organization_id: params.organization_id,
+    },
+  });
 }
 
-export async function getManagementSummary(token: string) {
-  return requestJson<ManagementSummary>("/cases/management/summary", { token });
+export async function getManagementSummary(
+  token: string,
+  params: { organization_id?: string } = {},
+) {
+  return requestJson<ManagementSummary>("/cases/management/summary", {
+    token,
+    query: {
+      organization_id: params.organization_id,
+    },
+  });
 }
 
 export async function getUsers(
@@ -803,6 +830,14 @@ export type OrganizationListResponse = {
   total: number;
 };
 
+export type OrganizationUsersResponse = {
+  organization: Organization;
+  items: AuthUser[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
 export type CreateOrganizationPayload = {
   name: string;
 };
@@ -817,6 +852,20 @@ export async function getOrganizations(token: string) {
   return requestJson<OrganizationListResponse>("/admin/organizations", {
     token,
   });
+}
+
+export async function getOrganizationUsers(
+  token: string,
+  organizationId: string,
+  params: { limit?: number; offset?: number } = {},
+) {
+  return requestJson<OrganizationUsersResponse>(
+    `/admin/organizations/${organizationId}/users`,
+    {
+      token,
+      query: { limit: params.limit ?? 200, offset: params.offset ?? 0 },
+    },
+  );
 }
 
 export async function createOrganization(

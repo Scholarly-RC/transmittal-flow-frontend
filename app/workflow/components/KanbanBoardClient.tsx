@@ -8,7 +8,14 @@ import { createCaseAction } from "@/app/actions/cases";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { AuthUser } from "@/lib/api";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { AuthUser, Organization } from "@/lib/api";
 import { debounce } from "@/lib/debounce";
 import type { KanbanCard } from "../types";
 
@@ -21,11 +28,15 @@ export function KanbanBoardClient({
   user,
   initialCards,
   initialSearch,
+  organizations,
+  initialOrganizationId,
   loadMore,
 }: {
   user: AuthUser;
   initialCards: KanbanCard[];
   initialSearch: string;
+  organizations: Organization[];
+  initialOrganizationId?: string;
   loadMore?: {
     pageSize: number;
     preparation: { total: number; shown: number; limit: number };
@@ -35,10 +46,14 @@ export function KanbanBoardClient({
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState(initialSearch);
+  const [organizationId, setOrganizationId] = useState(initialOrganizationId);
   const router = useRouter();
   const pathname = usePathname();
+  const role = user.role;
+  const isSuperadminReadonly = user.is_superadmin;
   const canCreateCase =
-    ["REGISTRATION", "BILLING", "MANAGEMENT"].includes(user.role) &&
+    role !== null &&
+    ["REGISTRATION", "BILLING", "MANAGEMENT"].includes(role) &&
     !user.is_superadmin;
   const queueKeys = ["preparation", "transmittal", "monitoring"] as const;
   const loadMoreState = loadMore ?? {
@@ -51,14 +66,18 @@ export function KanbanBoardClient({
   const debouncedSearch = useMemo(
     () =>
       debounce((value: string) => {
-        const trimmed = value.trim();
-        router.replace(
-          trimmed
-            ? `${pathname}?search=${encodeURIComponent(trimmed)}`
-            : pathname,
-        );
+        const params = new URLSearchParams();
+        const trimmedSearch = value.trim();
+        if (trimmedSearch) {
+          params.set("search", trimmedSearch);
+        }
+        if (user.is_superadmin && organizationId) {
+          params.set("organizationId", organizationId);
+        }
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname);
       }, 300),
-    [pathname, router],
+    [organizationId, pathname, router, user.is_superadmin],
   );
 
   useEffect(() => {
@@ -69,10 +88,17 @@ export function KanbanBoardClient({
     setSearch(initialSearch);
   }, [initialSearch]);
 
+  useEffect(() => {
+    setOrganizationId(initialOrganizationId);
+  }, [initialOrganizationId]);
+
   function buildLoadMoreHref(queue: (typeof queueKeys)[number]) {
     const params = new URLSearchParams();
     if (initialSearch) {
       params.set("search", initialSearch);
+    }
+    if (user.is_superadmin && initialOrganizationId) {
+      params.set("organizationId", initialOrganizationId);
     }
 
     for (const key of queueKeys) {
@@ -96,11 +122,53 @@ export function KanbanBoardClient({
           </p>
           <h1 className="mt-[0.2rem] mb-0 text-[1.35rem]">Workflow</h1>
           <p className="text-[0.84rem] text-muted">
-            Drag a case card into a new status lane. Required transitions open a
-            confirmation form before commit.
+            {isSuperadminReadonly
+              ? "Read-only workflow view. Select an organization to inspect its cases."
+              : "Drag a case card into a new status lane. Required transitions open a confirmation form before commit."}
           </p>
         </div>
         <div className="flex flex-wrap items-end justify-end gap-2">
+          {user.is_superadmin ? (
+            <div className="grid gap-1">
+              <Label
+                htmlFor="workflow-organization-filter"
+                className="font-mono text-[0.72rem] tracking-[0.04em] text-muted uppercase"
+              >
+                Organization
+              </Label>
+              <Select
+                value={organizationId}
+                onValueChange={(nextValue) => {
+                  setOrganizationId(nextValue);
+                  const params = new URLSearchParams();
+                  const trimmedSearch = search.trim();
+                  if (trimmedSearch) {
+                    params.set("search", trimmedSearch);
+                  }
+                  if (nextValue) {
+                    params.set("organizationId", nextValue);
+                  }
+                  const query = params.toString();
+                  router.replace(query ? `${pathname}?${query}` : pathname);
+                }}
+                disabled={organizations.length === 0}
+              >
+                <SelectTrigger
+                  id="workflow-organization-filter"
+                  className="h-[2.35rem] min-w-[240px] rounded-[10px] border border-line bg-panel-strong"
+                >
+                  <SelectValue placeholder="Select organization" />
+                </SelectTrigger>
+                <SelectContent>
+                  {organizations.map((organization) => (
+                    <SelectItem key={organization.id} value={organization.id}>
+                      {organization.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
           <div className="flex items-center gap-2">
             <Input
               value={search}
@@ -125,7 +193,11 @@ export function KanbanBoardClient({
           ) : null}
         </div>
       </div>
-      <KanbanBoard user={user} initialCards={initialCards} />
+      <KanbanBoard
+        user={user}
+        initialCards={initialCards}
+        organizationId={organizationId}
+      />
       <div className="mt-[0.8rem] flex flex-wrap items-center gap-2">
         {queueKeys.map((queue) => {
           const hasMore =

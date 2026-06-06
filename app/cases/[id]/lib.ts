@@ -34,7 +34,7 @@ export function todayDateString(): string {
 export function blockedReason(
   enabled: boolean,
   expectedRole: string,
-  _currentRole: string,
+  _currentRole: string | null,
   requiredState: string,
 ): string | null {
   if (enabled) return null;
@@ -164,6 +164,7 @@ export function rollbackTargetForCase(detail: CaseDetail): string | null {
 
 export function canRequestRollback(detail: CaseDetail, user: AuthUser) {
   if (!rollbackTargetForCase(detail)) return false;
+  if (!user.role) return false;
   return [
     "REGISTRATION",
     "WARD",

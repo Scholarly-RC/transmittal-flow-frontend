@@ -1,8 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { SidebarNav } from "@/app/components/SidebarNav";
-import { QueryParamToast } from "@/components/query-param-toast";
+import { AppShell } from "@/app/components/app-shell";
 import { ApiError, getCurrentUser, getOrganizations } from "@/lib/api";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
@@ -21,26 +19,26 @@ export default async function OrganizationsAdminPage() {
     const { items: organizations, total } = await getOrganizations(token);
 
     return (
-      <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
-        <Suspense>
-          <QueryParamToast
-            queryKey="error"
-            title="Error"
-            fallbackMessage="An error occurred."
-            kind="error"
-          />
-          <QueryParamToast
-            queryKey="notice"
-            title="Success"
-            fallbackMessage="Action completed."
-            kind="success"
-          />
-        </Suspense>
-
-        <SidebarNav user={currentUser} activePage="organizations" />
-
+      <AppShell
+        user={currentUser}
+        activePage="organizations"
+        toasts={[
+          {
+            queryKey: "error",
+            title: "Error",
+            fallbackMessage: "An error occurred.",
+            kind: "error",
+          },
+          {
+            queryKey: "notice",
+            title: "Success",
+            fallbackMessage: "Action completed.",
+            kind: "success",
+          },
+        ]}
+      >
         <OrganizationsPageView organizations={organizations} total={total} />
-      </div>
+      </AppShell>
     );
   } catch (error) {
     if (isNextRedirectError(error)) {

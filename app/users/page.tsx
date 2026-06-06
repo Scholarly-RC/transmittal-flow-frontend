@@ -1,52 +1,98 @@
 import { AlertCircle } from "lucide-react";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { SidebarNav } from "@/app/components/SidebarNav";
-import { QueryParamToast } from "@/components/query-param-toast";
-import { ApiError, getCurrentUser, getUsers } from "@/lib/api";
+import { AppShell } from "@/app/components/app-shell";
+import {
+  ApiError,
+  type AuthUser,
+  getCurrentUser,
+  getOrganizations,
+  getOrganizationUsers,
+  getUsers,
+  type Organization,
+} from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
 import { UsersPageView } from "./components/users-page-view";
 
-export default async function UsersPage() {
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const token = await getAccessToken();
   if (!token) redirect("/login");
 
   try {
+    const params = (await searchParams) ?? {};
     const currentUser = await getCurrentUser(token);
+    const requestedOrganizationId =
+      typeof params.organizationId === "string"
+        ? params.organizationId
+        : Array.isArray(params.organizationId)
+          ? (params.organizationId[0] ?? "")
+          : "";
 
-    if (currentUser.role !== "MANAGEMENT") {
+    if (currentUser.role !== "MANAGEMENT" && !currentUser.is_superadmin) {
       redirect("/");
     }
 
-    const { items: users, total } = await getUsers(token);
+    let organizations: Organization[] = [];
+    let selectedOrganizationId: string | undefined;
+    let users: AuthUser[] = [];
+    let total = 0;
+
+    if (currentUser.is_superadmin) {
+      const response = await getOrganizations(token);
+      organizations = response.items.filter((item) => item.is_active);
+      if (requestedOrganizationId) {
+        selectedOrganizationId = organizations.some(
+          (item) => item.id === requestedOrganizationId,
+        )
+          ? requestedOrganizationId
+          : undefined;
+      }
+      if (!selectedOrganizationId) {
+        selectedOrganizationId = organizations[0]?.id;
+      }
+
+      const orgUsers = selectedOrganizationId
+        ? await getOrganizationUsers(token, selectedOrganizationId)
+        : { items: [], total: 0 };
+      users = orgUsers.items;
+      total = orgUsers.total;
+    } else {
+      const response = await getUsers(token);
+      users = response.items;
+      total = response.total;
+    }
 
     return (
-      <div className="grid w-full grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-4 pt-[1.2rem] pb-[2.5rem] max-[1080px]:grid-cols-1 max-[1080px]:px-2 max-[1080px]:pt-[0.85rem] max-[720px]:pt-[0.85rem]">
-        <Suspense>
-          <QueryParamToast
-            queryKey="error"
-            title="Error"
-            fallbackMessage="An error occurred."
-            kind="error"
-          />
-          <QueryParamToast
-            queryKey="notice"
-            title="Success"
-            fallbackMessage="Action completed."
-            kind="success"
-          />
-        </Suspense>
-
-        <SidebarNav user={currentUser} activePage="users" />
-
-        <div className="min-w-0">
-          <UsersPageView
-            users={users}
-            total={total}
-            currentUserId={currentUser.id}
-          />
-        </div>
-      </div>
+      <AppShell
+        user={currentUser}
+        activePage="users"
+        toasts={[
+          {
+            queryKey: "error",
+            title: "Error",
+            fallbackMessage: "An error occurred.",
+            kind: "error",
+          },
+          {
+            queryKey: "notice",
+            title: "Success",
+            fallbackMessage: "Action completed.",
+            kind: "success",
+          },
+        ]}
+      >
+        <UsersPageView
+          users={users}
+          total={total}
+          currentUserId={currentUser.id}
+          currentUser={currentUser}
+          organizations={organizations}
+          selectedOrganizationId={selectedOrganizationId}
+        />
+      </AppShell>
     );
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
