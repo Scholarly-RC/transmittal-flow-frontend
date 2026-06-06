@@ -21,7 +21,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { CirclePlus } from "lucide-react";
 import { memo, useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
@@ -29,14 +28,6 @@ import {
   transitionCaseOnKanbanActionV2,
 } from "@/app/actions/kanban";
 import { ConfirmationModal } from "@/components/confirmation-modal";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -46,19 +37,12 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { AuthUser, CaseDetail } from "@/lib/api";
 import {
   buildTransitionPayload,
+  getSingleNextTransitionTarget,
   getTransitionConfig,
   KANBAN_COLUMNS,
   KANBAN_GROUPS,
@@ -67,14 +51,10 @@ import type {
   KanbanCard,
   KanbanColumnKey,
   KanbanGroupKey,
+  KanbanPendingTransition,
   KanbanTransitionRequest,
 } from "../types";
-
-type PendingTransition = {
-  card: KanbanCard;
-  from: KanbanColumnKey;
-  to: KanbanColumnKey;
-};
+import { WorkflowTransitionModal } from "./WorkflowTransitionModal";
 
 function formatLastUpdated(value: string) {
   const date = new Date(value);
@@ -104,17 +84,59 @@ function maskPhilhealthPin(value: string) {
   return `${"*".repeat(maskedLength)}${visible}`;
 }
 
+function DraggedCardPreview({
+  card,
+  className = "",
+}: {
+  card: KanbanCard;
+  className?: string;
+}) {
+  return (
+    <article
+      className={`grid gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] ${className}`}
+    >
+      <div className="grid min-w-0 gap-[0.4rem]">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+            {card.caseNumber}
+          </span>
+          <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
+            {card.columnKey}
+          </span>
+        </div>
+        <strong className="truncate">{card.patientName}</strong>
+        <p className="mt-[0.45rem] line-clamp-1 text-ink-soft">
+          PIN: {maskPhilhealthPin(card.source.philhealth_pin)}
+        </p>
+        <p className="line-clamp-1 text-[0.8rem] text-muted">
+          Membership: {card.source.membership_category}
+        </p>
+        <p className="line-clamp-1 text-[0.8rem] text-muted">
+          Admission: {formatAdmissionDate(card.source.admission_date)}
+        </p>
+        <p className="text-[0.78rem] text-muted">
+          Last updated: {formatLastUpdated(card.source.last_updated_at)}
+        </p>
+        <div className="mt-[0.45rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
+          <span>{card.owner}</span>
+          <span>{card.daysInStage}d in stage</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 const SortableCard = memo(function SortableCard({
   card,
   onOpenCase,
-  onStatusClick,
+  onAdvanceToNextStep,
   onRequestRollback,
   canRequestRollback,
   isReadonly = false,
 }: {
   card: KanbanCard;
   onOpenCase: (card: KanbanCard) => void;
-  onStatusClick: (card: KanbanCard) => void;
+  onAdvanceToNextStep: (card: KanbanCard) => void;
   onRequestRollback: (card: KanbanCard) => void;
   canRequestRollback: boolean;
   isReadonly?: boolean;
@@ -192,9 +214,9 @@ const SortableCard = memo(function SortableCard({
         </ContextMenuItem>
         <ContextMenuItem
           className="cursor-pointer transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] hover:text-foreground data-[highlighted]:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] data-[highlighted]:text-foreground"
-          onSelect={() => onStatusClick(card)}
+          onSelect={() => onAdvanceToNextStep(card)}
         >
-          Status
+          Move to next stage
         </ContextMenuItem>
         <ContextMenuItem
           disabled={!canRequestRollback}
@@ -215,8 +237,9 @@ function KanbanColumn({
   cards,
   showDropIndicator = false,
   dropBeforeCardId = null,
+  activePreviewCard = null,
   onOpenCase,
-  onStatusClick,
+  onAdvanceToNextStep,
   onRequestRollback,
   canRequestRollback,
   isReadonly = false,
@@ -227,8 +250,9 @@ function KanbanColumn({
   cards: KanbanCard[];
   showDropIndicator?: boolean;
   dropBeforeCardId?: string | null;
+  activePreviewCard?: KanbanCard | null;
   onOpenCase: (card: KanbanCard) => void;
-  onStatusClick: (card: KanbanCard) => void;
+  onAdvanceToNextStep: (card: KanbanCard) => void;
   onRequestRollback: (card: KanbanCard) => void;
   canRequestRollback: (card: KanbanCard) => boolean;
   isReadonly?: boolean;
@@ -258,25 +282,25 @@ function KanbanColumn({
         ref={setNodeRef}
         className={`m-[0.55rem] grid min-h-[170px] min-w-0 content-start gap-[0.55rem] rounded-[12px] bg-[color-mix(in_oklab,var(--background)_88%,transparent_12%)] p-[0.65rem] transition-[box-shadow,background-color] duration-150${isOver ? " bg-[color-mix(in_oklab,var(--background)_68%,var(--ring)_32%)] shadow-[0_0_0_2px_var(--ring),0_14px_32px_color-mix(in_oklab,var(--ring)_18%,transparent_82%)]" : ""}`}
       >
-        {showDropIndicator && (
-          <div className="flex items-center justify-center rounded-[11px] border border-[color-mix(in_oklab,var(--ring)_38%,var(--line)_62%)] bg-[linear-gradient(120deg,color-mix(in_oklab,var(--ring)_10%,var(--background)_90%),color-mix(in_oklab,var(--ring)_6%,var(--background)_94%))] px-[0.62rem] py-[0.42rem] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ring)_12%,transparent_88%),0_4px_12px_color-mix(in_oklab,var(--ring)_8%,transparent_92%)]">
-            <CirclePlus
-              aria-hidden="true"
-              className="size-5 text-[color-mix(in_oklab,var(--ring)_74%,var(--muted-foreground)_26%)]"
-              strokeWidth={2.2}
-            />
-          </div>
-        )}
         <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
           {cards.map((card) => (
             <div key={card.cardId}>
               {dropBeforeCardId === card.cardId && (
-                <div className="mb-[0.34rem] h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
+                <div className="mb-[0.34rem]">
+                  {showDropIndicator && activePreviewCard ? (
+                    <DraggedCardPreview
+                      card={activePreviewCard}
+                      className="border-dashed border-[color-mix(in_oklab,var(--ring)_45%,var(--line)_55%)] opacity-65 blur-[0.4px] saturate-[0.92] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_18%,transparent_82%),0_10px_26px_color-mix(in_oklab,var(--ring)_14%,transparent_86%)]"
+                    />
+                  ) : (
+                    <div className="h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
+                  )}
+                </div>
               )}
               <SortableCard
                 card={card}
                 onOpenCase={onOpenCase}
-                onStatusClick={onStatusClick}
+                onAdvanceToNextStep={onAdvanceToNextStep}
                 onRequestRollback={onRequestRollback}
                 canRequestRollback={canRequestRollback(card)}
                 isReadonly={isReadonly}
@@ -284,15 +308,22 @@ function KanbanColumn({
             </div>
           ))}
         </SortableContext>
-        {dropBeforeCardId === null && showDropIndicator && cards.length > 0 && (
-          <div className="h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
-        )}
+        {dropBeforeCardId === null &&
+          showDropIndicator &&
+          (activePreviewCard ? (
+            <DraggedCardPreview
+              card={activePreviewCard}
+              className="border-dashed border-[color-mix(in_oklab,var(--ring)_45%,var(--line)_55%)] opacity-65 blur-[0.4px] saturate-[0.92] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_18%,transparent_82%),0_10px_26px_color-mix(in_oklab,var(--ring)_14%,transparent_86%)]"
+            />
+          ) : cards.length > 0 ? (
+            <div className="h-[3px] w-full rounded-full bg-[var(--ring)] shadow-[0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent_55%),0_0_16px_color-mix(in_oklab,var(--ring)_42%,transparent_58%)]" />
+          ) : null)}
       </div>
     </section>
   );
 }
 
-function buildPayload(formData: FormData, transition: PendingTransition) {
+function buildPayload(formData: FormData, transition: KanbanPendingTransition) {
   const request: KanbanTransitionRequest = {
     caseId: transition.card.caseId,
     from: transition.from,
@@ -320,7 +351,7 @@ export function KanbanBoard({
   );
   const [overCardId, setOverCardId] = useState<string | null>(null);
   const [pendingTransition, setPendingTransition] =
-    useState<PendingTransition | null>(null);
+    useState<KanbanPendingTransition | null>(null);
   const [isSubmitting, startTransition] = useTransition();
   const [isRollbackSubmitting, startRollbackTransition] = useTransition();
   const [openCaseCard, setOpenCaseCard] = useState<KanbanCard | null>(null);
@@ -393,7 +424,7 @@ export function KanbanBoard({
   }
 
   async function runTransition(
-    transition: PendingTransition,
+    transition: KanbanPendingTransition,
     payload: Record<string, string>,
   ) {
     const result = await transitionCaseOnKanbanActionV2(
@@ -449,7 +480,7 @@ export function KanbanBoard({
       return;
     }
 
-    const next: PendingTransition = { card: activeCard, from, to };
+    const next: KanbanPendingTransition = { card: activeCard, from, to };
 
     if (transition.formKind) {
       setPendingTransition(next);
@@ -494,9 +525,37 @@ export function KanbanBoard({
     });
   }
 
-  function showStatus(card: KanbanCard) {
-    toast(`Status: ${card.columnKey}`, {
-      description: `${card.caseNumber} (${card.patientName})`,
+  function advanceToNextStep(card: KanbanCard) {
+    const to = getSingleNextTransitionTarget(card.columnKey);
+    if (!to) {
+      toast.error("Choose a target stage", {
+        description:
+          "This card has multiple possible next steps. Drag it to the correct lane instead.",
+      });
+      return;
+    }
+
+    const transition = getTransitionConfig(user, card.columnKey, to);
+    if (!transition.allowed) {
+      toast.error("Move not allowed", { description: transition.reason });
+      return;
+    }
+
+    const next: KanbanPendingTransition = {
+      card,
+      from: card.columnKey,
+      to,
+    };
+
+    if (transition.formKind) {
+      setPendingTransition(next);
+      return;
+    }
+
+    startTransition(() => {
+      void runTransition(next, {
+        case_id: card.caseId,
+      });
     });
   }
 
@@ -602,6 +661,8 @@ export function KanbanBoard({
     setIsCaseDetailLoading(false);
   }
 
+  const activeCard = activeCardId ? cardsById[activeCardId] : null;
+
   const pendingKind = pendingTransition
     ? getTransitionConfig(user, pendingTransition.from, pendingTransition.to)
     : null;
@@ -682,8 +743,16 @@ export function KanbanBoard({
                             ? overCardId
                             : null
                         }
+                        activePreviewCard={
+                          activeCardId !== null &&
+                          overColumnKey === column.key &&
+                          activeCard &&
+                          activeCard.columnKey !== column.key
+                            ? activeCard
+                            : null
+                        }
                         onOpenCase={openCase}
-                        onStatusClick={showStatus}
+                        onAdvanceToNextStep={advanceToNextStep}
                         onRequestRollback={openRollbackConfirmation}
                         canRequestRollback={canRequestRollback}
                         isReadonly={isReadonly}
@@ -695,196 +764,22 @@ export function KanbanBoard({
           ))}
         </div>
         <DragOverlay>
-          {activeCardId && cardsById[activeCardId] ? (
-            <article className="grid gap-[0.4rem] rounded-[14px] border border-line bg-card p-[0.45rem] opacity-95 shadow-[0_14px_34px_color-mix(in_oklab,black_18%,transparent_82%)]">
-              <div className="grid min-w-0 gap-[0.4rem]">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
-                    {cardsById[activeCardId].caseNumber}
-                  </span>
-                  <span className="font-mono text-[0.75rem] tracking-[0.04em] uppercase">
-                    {cardsById[activeCardId].columnKey}
-                  </span>
-                </div>
-                <strong className="truncate">
-                  {cardsById[activeCardId].patientName}
-                </strong>
-                <p className="mt-[0.45rem] line-clamp-2 text-ink-soft">
-                  PIN:{" "}
-                  {maskPhilhealthPin(
-                    cardsById[activeCardId].source.philhealth_pin,
-                  )}
-                </p>
-                <p className="line-clamp-1 text-[0.8rem] text-muted">
-                  Membership:{" "}
-                  {cardsById[activeCardId].source.membership_category}
-                </p>
-                <p className="line-clamp-1 text-[0.8rem] text-muted">
-                  Admission:{" "}
-                  {formatAdmissionDate(
-                    cardsById[activeCardId].source.admission_date,
-                  )}
-                </p>
-                <p className="text-[0.78rem] text-muted">
-                  Last updated:{" "}
-                  {formatLastUpdated(
-                    cardsById[activeCardId].source.last_updated_at,
-                  )}
-                </p>
-                <div className="mt-[0.45rem] flex items-center justify-between gap-3 text-[0.82rem] text-muted">
-                  <span>{cardsById[activeCardId].owner}</span>
-                  <span>{cardsById[activeCardId].daysInStage}d in stage</span>
-                </div>
-              </div>
-            </article>
+          {activeCard ? (
+            <DraggedCardPreview
+              card={activeCard}
+              className="opacity-95 shadow-[0_14px_34px_color-mix(in_oklab,black_18%,transparent_82%)]"
+            />
           ) : null}
         </DragOverlay>
       </DndContext>
 
-      <AlertDialog
-        open={Boolean(pendingTransition)}
+      <WorkflowTransitionModal
+        pendingTransition={pendingTransition}
+        formKind={pendingKind?.formKind ?? null}
+        isSubmitting={isSubmitting}
         onOpenChange={(open) => !open && setPendingTransition(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Move {pendingTransition?.card.caseNumber} to{" "}
-              {pendingTransition?.to}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Fill required transition details before committing this status
-              change.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          {pendingTransition && (
-            <form action={submitGatedTransition} className="space-y-3">
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "discharge" && (
-                <>
-                  <Input name="discharge_date" type="date" required />
-                  <Input
-                    name="discharge_remarks"
-                    placeholder="Discharge remarks (optional)"
-                  />
-                </>
-              )}
-
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "pbef_start" && (
-                <>
-                  <Input name="action_date" type="date" />
-                  <Input name="remarks" placeholder="Remarks (optional)" />
-                </>
-              )}
-
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "final_review_ready" && (
-                <>
-                  <Input name="action_date" type="date" />
-                  <Input
-                    name="batch_reference"
-                    placeholder="Batch reference (optional)"
-                  />
-                  <Input name="remarks" placeholder="Remarks (optional)" />
-                </>
-              )}
-
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "transmit" && (
-                <>
-                  <Input name="date_transmitted" type="date" required />
-                  <Select name="mode_of_transmittal" required>
-                    <SelectTrigger className="input-soft h-9 w-full">
-                      <SelectValue placeholder="Mode of transmittal" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="eClaims">eClaims</SelectItem>
-                      <SelectItem value="Physical">Physical</SelectItem>
-                      <SelectItem value="Both">Both</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Input
-                    name="philhealth_branch"
-                    placeholder="PhilHealth branch"
-                    required
-                  />
-                  <Input
-                    name="reference_number"
-                    placeholder="Reference number"
-                    required
-                  />
-                  <Input
-                    name="proof_of_transmittal"
-                    placeholder="Proof of transmittal (text reference)"
-                    required
-                  />
-                  <Input
-                    name="transmitted_by"
-                    placeholder="Transmitted by"
-                    required
-                  />
-                  <Input
-                    name="acknowledgement_details"
-                    placeholder="Acknowledgement details (optional)"
-                  />
-                  <Input name="remarks" placeholder="Remarks (optional)" />
-                </>
-              )}
-
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "monitoring_update" && (
-                <>
-                  <Input name="action_date" type="date" required />
-                  <Input name="remarks" placeholder="Remarks" />
-                  {pendingTransition.to === "PAID / COLLECTED" && (
-                    <Input
-                      name="payment_reference"
-                      placeholder="Payment reference"
-                      required
-                    />
-                  )}
-                </>
-              )}
-
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "close" && (
-                <>
-                  <Input name="action_date" type="date" />
-                  <Input name="remarks" placeholder="Remarks (optional)" />
-                </>
-              )}
-
-              {(pendingKind as { formKind?: string } | null)?.formKind ===
-                "reroute" && (
-                <>
-                  <Input name="action_date" type="date" required />
-                  <Input
-                    name="reroute_reason"
-                    placeholder="Reroute reason"
-                    required
-                  />
-                </>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <AlertDialogCancel asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </Button>
-                </AlertDialogCancel>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? "Saving..." : "Confirm"}
-                </Button>
-              </div>
-            </form>
-          )}
-        </AlertDialogContent>
-      </AlertDialog>
+        onSubmit={submitGatedTransition}
+      />
 
       <ConfirmationModal
         open={Boolean(rollbackCard)}

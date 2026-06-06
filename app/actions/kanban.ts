@@ -13,8 +13,8 @@ import {
   finalReviewStartCase,
   getCaseDetail,
   monitoringUpdateCase,
+  pbefCompleteCase,
   pbefStartCase,
-  queueCompletenessCheckCase,
   rerouteCase,
   scanningCompleteCase,
   scanningStartCase,
@@ -109,7 +109,7 @@ export async function transitionCaseOnKanbanActionV2(
       fromStatus === "PBEF IN PROGRESS" &&
       toStatus === "FOR COMPLETENESS CHECK"
     ) {
-      await queueCompletenessCheckCase(caseId, token, {
+      await pbefCompleteCase(caseId, token, {
         remarks: optional(payload.remarks),
         action_date: optional(payload.action_date),
       });

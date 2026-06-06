@@ -128,7 +128,7 @@ const TRANSITIONS: Record<string, TransitionConfig> = {
   },
   "PBEF IN PROGRESS->FOR COMPLETENESS CHECK": {
     roles: ["CLAIMS"],
-    formKind: null,
+    formKind: "pbef_complete",
   },
   "FOR COMPLETENESS CHECK->COMPLETE": {
     roles: ["CLAIMS_SUPERVISOR"],
@@ -218,6 +218,15 @@ const TRANSITIONS: Record<string, TransitionConfig> = {
     formKind: "reroute",
   },
 };
+
+export function getSingleNextTransitionTarget(
+  from: KanbanColumnKey,
+): KanbanColumnKey | null {
+  const nextTargets = KANBAN_COLUMNS.map((column) => column.key).filter((to) =>
+    Boolean(TRANSITIONS[`${from}->${to}`]),
+  );
+  return nextTargets.length === 1 ? nextTargets[0] : null;
+}
 
 export function getTransitionConfig(
   user: AuthUser,

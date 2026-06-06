@@ -571,7 +571,7 @@ export async function queueCompletenessCheckCase(
   payload: StatusActionPayload,
 ) {
   return requestJson<CaseListItem>(
-    `/cases/${caseId}/preparation/completeness/queue`,
+    `/cases/${caseId}/preparation/pbef/complete`,
     {
       method: "POST",
       token,

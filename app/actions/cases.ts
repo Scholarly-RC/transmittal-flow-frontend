@@ -198,7 +198,7 @@ export async function queueCompletenessCheckCaseAction(formData: FormData) {
     if (error instanceof ApiError) {
       redirectCaseError(caseId, error.message);
     }
-    redirectCaseError(caseId, "Unable to queue case for completeness check.");
+    redirectCaseError(caseId, "Unable to complete PBEF.");
   }
 
   redirectCaseNotice(caseId, "Case moved to FOR COMPLETENESS CHECK.");

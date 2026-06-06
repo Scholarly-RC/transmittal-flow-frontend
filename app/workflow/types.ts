@@ -47,6 +47,12 @@ export type KanbanTransitionRequest = {
   payload: Record<string, string>;
 };
 
+export type KanbanPendingTransition = {
+  card: KanbanCard;
+  from: KanbanColumnKey;
+  to: KanbanColumnKey;
+};
+
 export type KanbanTransitionResult = {
   ok: boolean;
   message: string;
@@ -54,6 +60,7 @@ export type KanbanTransitionResult = {
 
 export type KanbanTransitionFormKind =
   | "pbef_start"
+  | "pbef_complete"
   | "final_review_ready"
   | "transmit"
   | "monitoring_update"

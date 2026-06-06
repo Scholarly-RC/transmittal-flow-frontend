@@ -108,16 +108,44 @@ export const REQUIREMENT_ROWS = [
       "Date transmitted, mode of transmittal, PhilHealth branch, reference number, and transmitted-by details are required.",
   },
   {
-    from: "TRANSMITTED / FOR MONITORING",
-    to: "Monitoring status updates",
+    from: "TRANSMITTED",
+    to: "RECEIVED BY PHIC / IN PROCESS / RETURNED / WITH DEFICIENCY / APPROVED / PAID / COLLECTED",
     owner: "MONITORING",
     required:
-      "Monitoring status and action date are required. RETURNED / WITH DEFICIENCY also requires remarks. PAID / COLLECTED requires a payment reference.",
+      "Monitoring status and action date are required. Returned cases need remarks. Paid cases need a payment reference.",
+  },
+  {
+    from: "RECEIVED BY PHIC",
+    to: "IN PROCESS",
+    owner: "MONITORING",
+    required: "Monitoring status and action date are required.",
+  },
+  {
+    from: "RECEIVED BY PHIC / IN PROCESS",
+    to: "RETURNED / WITH DEFICIENCY / APPROVED / PAID / COLLECTED",
+    owner: "MONITORING",
+    required:
+      "Monitoring status and action date are required. Returned cases need remarks. Paid cases need a payment reference.",
+  },
+  {
+    from: "APPROVED",
+    to: "PAID / COLLECTED",
+    owner: "MONITORING",
+    required:
+      "Payment or collection must be confirmed, with payment reference recorded.",
+  },
+  {
+    from: "RETURNED / WITH DEFICIENCY",
+    to: "PBEF IN PROGRESS / FOR COMPLETENESS CHECK / FOR SCANNING / FOR FINAL REVIEW",
+    owner: "CLAIMS / CLAIMS_SUPERVISOR / MONITORING",
+    required:
+      "The case must be rerouted back to the correct preparation stage before work can resume.",
   },
   {
     from: "PAID / COLLECTED",
     to: "CLOSED",
     owner: "MONITORING",
-    required: "Payment or collection must already be recorded before closure.",
+    required:
+      "Payment or collection must already be recorded before closure. CLOSED is a separate close action, not a monitoring status option.",
   },
 ] as const;
