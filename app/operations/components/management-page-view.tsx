@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
@@ -39,14 +38,16 @@ type ManagementPageViewProps = {
   selectedOrganizationId?: string;
 };
 
-function agingColor(minDays: number): string {
+function agingColor(minDays: number, count: number): string {
+  if (count <= 0) return "var(--muted)";
   if (minDays >= 31) return "#9f2f4b";
   if (minDays >= 15) return "#b05a15";
   if (minDays >= 8) return "#9a6110";
   return "var(--foreground)";
 }
 
-function agingBg(minDays: number): string {
+function agingBg(minDays: number, count: number): string {
+  if (count <= 0) return "transparent";
   if (minDays >= 31) return "rgba(186,79,93,0.08)";
   if (minDays >= 15) return "rgba(201,109,69,0.08)";
   if (minDays >= 8) return "rgba(217,164,65,0.08)";
@@ -99,10 +100,6 @@ export function ManagementPageView({
       "Selected organization",
     [organizations, selectedOrganizationId],
   );
-  const caseHrefSuffix =
-    isSuperadmin && selectedOrganizationId
-      ? `?organizationId=${encodeURIComponent(selectedOrganizationId)}`
-      : "";
 
   return (
     <main className="min-w-0 w-full max-w-[1750px] px-0 pt-[1.4rem] pb-[2.5rem] max-[720px]:pt-[0.85rem]">
@@ -254,16 +251,16 @@ export function ManagementPageView({
               {aging.buckets.map((bucket) => (
                 <div
                   key={bucket.label}
-                  className="aging-row rounded-[8px] border border-transparent px-[0.6rem] py-[0.55rem]"
+                  className="aging-row rounded-[8px] border border-transparent px-[0.95rem] py-[0.55rem]"
                   style={{
-                    background: agingBg(bucket.min_days),
+                    background: agingBg(bucket.min_days, bucket.count),
                     border: `1px solid ${bucket.count > 0 && bucket.min_days >= 8 ? "rgba(0,0,0,0.06)" : "transparent"}`,
                   }}
                 >
                   <span className="text-[0.86rem]">{bucket.label}</span>
                   <strong
                     className="text-[1.05rem]"
-                    style={{ color: agingColor(bucket.min_days) }}
+                    style={{ color: agingColor(bucket.min_days, bucket.count) }}
                   >
                     {bucket.count}
                   </strong>
@@ -278,7 +275,7 @@ export function ManagementPageView({
               {Object.entries(aging.delayed_by_queue).map(([queue, count]) => (
                 <div
                   key={queue}
-                  className="aging-row rounded-[8px] border border-transparent px-[0.6rem] py-[0.55rem] no-underline transition-colors"
+                  className="aging-row rounded-[8px] border border-transparent px-[0.95rem] py-[0.55rem] no-underline transition-colors"
                   style={{
                     background:
                       count > 0 ? "rgba(201,109,69,0.06)" : "transparent",
@@ -351,12 +348,9 @@ export function ManagementPageView({
               {stuckCases.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
-                    <Link
-                      href={`/cases/${item.case_id}${caseHrefSuffix}`}
-                      className="inline-flex items-center gap-[0.35rem] font-semibold text-accent-clay"
-                    >
+                    <span className="inline-flex items-center gap-[0.35rem] font-semibold text-accent-clay">
                       {item.case_number}
-                    </Link>
+                    </span>
                   </TableCell>
                   <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <div className="table-patient">

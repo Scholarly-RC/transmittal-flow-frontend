@@ -8,7 +8,6 @@ import { QueueNotifier } from "./QueueNotifier";
 export type ActivePage =
   | "dashboard"
   | "workflow"
-  | "case-detail"
   | "operations"
   | "users"
   | "organizations"

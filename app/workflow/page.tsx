@@ -84,6 +84,7 @@ export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
         limit: monitoringLimit,
         search,
         organization_id: selectedOrganizationId,
+        include_closed: true,
       }),
     ]);
 

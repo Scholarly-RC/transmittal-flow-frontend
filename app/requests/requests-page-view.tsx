@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   approveRollbackRequestAction,
   rejectRollbackRequestAction,
@@ -82,12 +81,9 @@ export function RequestsPageView({
             {requests.map((request) => (
               <TableRow key={request.id} className="hover:bg-black/[0.03]">
                 <TableCell className="border-b border-line px-[0.55rem] py-[0.62rem] align-top text-[0.9rem] whitespace-normal break-words">
-                  <Link
-                    href={`/cases/${request.case_id}`}
-                    className="underline underline-offset-2"
-                  >
+                  <span className="font-mono text-[0.82rem]">
                     {request.case_id.slice(0, 8)}
-                  </Link>
+                  </span>
                 </TableCell>
                 <TableCell className="border-b border-line px-[0.55rem] py-[0.62rem] align-top text-[0.84rem] leading-snug whitespace-normal break-words">
                   <span className="block text-muted">

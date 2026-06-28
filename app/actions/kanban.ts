@@ -1,7 +1,6 @@
 "use server";
 
 import type { KanbanTransitionResult } from "@/app/workflow/types";
-import type { CaseDetail } from "@/lib/api";
 import {
   ApiError,
   admitCase,
@@ -11,7 +10,6 @@ import {
   dischargeCase,
   finalReviewReadyCase,
   finalReviewStartCase,
-  getCaseDetail,
   monitoringUpdateCase,
   pbefCompleteCase,
   pbefStartCase,
@@ -274,30 +272,4 @@ export async function transitionCaseOnKanbanAction(
   payload: Payload,
 ): Promise<KanbanTransitionResult> {
   return transitionCaseOnKanbanActionV2(caseId, from, to, payload);
-}
-
-export async function getCaseDetailForKanbanAction(
-  caseId: string,
-  organizationId?: string,
-): Promise<{
-  ok: boolean;
-  detail?: CaseDetail;
-  message?: string;
-}> {
-  const token = await getAccessToken();
-  if (!token) {
-    return { ok: false, message: "Session expired. Sign in again." };
-  }
-
-  try {
-    const detail = await getCaseDetail(caseId, token, {
-      organization_id: organizationId,
-    });
-    return { ok: true, detail };
-  } catch (error) {
-    if (error instanceof ApiError) {
-      return { ok: false, message: error.message };
-    }
-    return { ok: false, message: "Unable to load case details." };
-  }
 }

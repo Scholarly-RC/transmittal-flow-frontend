@@ -23,10 +23,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { memo, useEffect, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import {
-  getCaseDetailForKanbanAction,
-  transitionCaseOnKanbanActionV2,
-} from "@/app/actions/kanban";
+import { transitionCaseOnKanbanActionV2 } from "@/app/actions/kanban";
 import { ConfirmationModal } from "@/components/confirmation-modal";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,7 +36,7 @@ import {
 } from "@/components/ui/context-menu";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { AuthUser, CaseDetail } from "@/lib/api";
+import type { AuthUser } from "@/lib/api";
 import {
   buildTransitionPayload,
   getSingleNextTransitionTarget,
@@ -128,14 +125,12 @@ function DraggedCardPreview({
 
 const SortableCard = memo(function SortableCard({
   card,
-  onOpenCase,
   onAdvanceToNextStep,
   onRequestRollback,
   canRequestRollback,
   isReadonly = false,
 }: {
   card: KanbanCard;
-  onOpenCase: (card: KanbanCard) => void;
   onAdvanceToNextStep: (card: KanbanCard) => void;
   onRequestRollback: (card: KanbanCard) => void;
   canRequestRollback: boolean;
@@ -208,12 +203,6 @@ const SortableCard = memo(function SortableCard({
         <ContextMenuSeparator />
         <ContextMenuItem
           className="cursor-pointer transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] hover:text-foreground data-[highlighted]:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] data-[highlighted]:text-foreground"
-          onSelect={() => onOpenCase(card)}
-        >
-          Open
-        </ContextMenuItem>
-        <ContextMenuItem
-          className="cursor-pointer transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] hover:text-foreground data-[highlighted]:bg-[color-mix(in_oklab,var(--foreground)_12%,transparent)] data-[highlighted]:text-foreground"
           onSelect={() => onAdvanceToNextStep(card)}
         >
           Move to next stage
@@ -238,7 +227,6 @@ function KanbanColumn({
   showDropIndicator = false,
   dropBeforeCardId = null,
   activePreviewCard = null,
-  onOpenCase,
   onAdvanceToNextStep,
   onRequestRollback,
   canRequestRollback,
@@ -251,7 +239,6 @@ function KanbanColumn({
   showDropIndicator?: boolean;
   dropBeforeCardId?: string | null;
   activePreviewCard?: KanbanCard | null;
-  onOpenCase: (card: KanbanCard) => void;
   onAdvanceToNextStep: (card: KanbanCard) => void;
   onRequestRollback: (card: KanbanCard) => void;
   canRequestRollback: (card: KanbanCard) => boolean;
@@ -299,7 +286,6 @@ function KanbanColumn({
               )}
               <SortableCard
                 card={card}
-                onOpenCase={onOpenCase}
                 onAdvanceToNextStep={onAdvanceToNextStep}
                 onRequestRollback={onRequestRollback}
                 canRequestRollback={canRequestRollback(card)}
@@ -336,11 +322,9 @@ function buildPayload(formData: FormData, transition: KanbanPendingTransition) {
 export function KanbanBoard({
   user,
   initialCards,
-  organizationId,
 }: {
   user: AuthUser;
   initialCards: KanbanCard[];
-  organizationId?: string;
 }) {
   const isReadonly = user.is_superadmin;
   const [activeGroup, setActiveGroup] = useState<"all" | KanbanGroupKey>("all");
@@ -354,12 +338,8 @@ export function KanbanBoard({
     useState<KanbanPendingTransition | null>(null);
   const [isSubmitting, startTransition] = useTransition();
   const [isRollbackSubmitting, startRollbackTransition] = useTransition();
-  const [openCaseCard, setOpenCaseCard] = useState<KanbanCard | null>(null);
   const [rollbackCard, setRollbackCard] = useState<KanbanCard | null>(null);
   const [rollbackReason, setRollbackReason] = useState("");
-  const [openCaseDetail, setOpenCaseDetail] = useState<CaseDetail | null>(null);
-  const [isCaseDetailLoading, setIsCaseDetailLoading] = useState(false);
-  const [caseDetailError, setCaseDetailError] = useState<string | null>(null);
 
   useEffect(() => {
     setCards(initialCards);
@@ -634,33 +614,6 @@ export function KanbanBoard({
     });
   }
 
-  function closeCaseModal() {
-    setOpenCaseCard(null);
-    setOpenCaseDetail(null);
-    setIsCaseDetailLoading(false);
-    setCaseDetailError(null);
-  }
-
-  async function openCase(card: KanbanCard) {
-    setOpenCaseCard(card);
-    setOpenCaseDetail(null);
-    setCaseDetailError(null);
-    setIsCaseDetailLoading(true);
-
-    const result = await getCaseDetailForKanbanAction(
-      card.caseId,
-      organizationId,
-    );
-    if (!result.ok || !result.detail) {
-      setCaseDetailError(result.message ?? "Unable to load case details.");
-      setIsCaseDetailLoading(false);
-      return;
-    }
-
-    setOpenCaseDetail(result.detail);
-    setIsCaseDetailLoading(false);
-  }
-
   const activeCard = activeCardId ? cardsById[activeCardId] : null;
 
   const pendingKind = pendingTransition
@@ -751,7 +704,6 @@ export function KanbanBoard({
                             ? activeCard
                             : null
                         }
-                        onOpenCase={openCase}
                         onAdvanceToNextStep={advanceToNextStep}
                         onRequestRollback={openRollbackConfirmation}
                         canRequestRollback={canRequestRollback}
@@ -821,140 +773,6 @@ export function KanbanBoard({
           </Label>
         </div>
       </ConfirmationModal>
-
-      {openCaseCard ? (
-        <div
-          className="fixed inset-0 z-80 block bg-[rgba(22,18,13,0.58)] p-0 [backdrop-filter:blur(5px)]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Case details for ${openCaseCard.caseNumber}`}
-        >
-          <section className="fixed inset-1 h-auto w-auto overflow-auto rounded-[18px] border border-line bg-[color-mix(in_oklab,var(--surface-strong)_94%,white_6%)] p-5 shadow-[var(--shadow)]">
-            <div className="sticky top-0 z-1 mb-[0.9rem] flex items-start justify-between gap-3 bg-[color-mix(in_oklab,var(--surface-strong)_94%,white_6%)] pb-2">
-              <div>
-                <p className="font-mono text-[0.75rem] tracking-[0.04em] text-muted uppercase">
-                  Case Details
-                </p>
-                <h1 className="mt-[0.35rem] mb-[0.2rem] text-[1.55rem]">
-                  {openCaseCard.patientName}
-                </h1>
-                <p className="text-ink-soft">{openCaseCard.caseNumber}</p>
-              </div>
-              <Button
-                type="button"
-                className="btn-secondary"
-                variant="outline"
-                onClick={closeCaseModal}
-              >
-                Close
-              </Button>
-            </div>
-
-            {isCaseDetailLoading ? (
-              <p className="text-[0.9rem] text-muted">
-                Loading case details...
-              </p>
-            ) : null}
-
-            {caseDetailError ? (
-              <p className="state-error-soft rounded-[10px] border px-[0.75rem] py-[0.55rem] text-[0.84rem]">
-                {caseDetailError}
-              </p>
-            ) : null}
-
-            {openCaseDetail ? (
-              <div className="grid gap-4">
-                <section className="rounded-[16px] border border-line bg-card p-4">
-                  <h2 className="mb-3 text-[1rem] font-semibold">
-                    Workflow Status
-                  </h2>
-                  <div className="grid grid-cols-2 gap-3 text-[0.9rem] max-[900px]:grid-cols-1">
-                    <p>
-                      <span className="font-semibold">Main status:</span>{" "}
-                      {openCaseDetail.workflow.main_status}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Sub-status:</span>{" "}
-                      {openCaseDetail.workflow.sub_status ?? "--"}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Owner role:</span>{" "}
-                      {openCaseDetail.workflow.current_owner_role}
-                    </p>
-                    <p>
-                      <span className="font-semibold">
-                        Current workflow stage:
-                      </span>{" "}
-                      {openCaseDetail.workflow.sub_status ??
-                        openCaseDetail.workflow.main_status}
-                    </p>
-                  </div>
-                </section>
-
-                <section className="rounded-[16px] border border-line bg-card p-4">
-                  <h2 className="mb-3 text-[1rem] font-semibold">
-                    Case Information
-                  </h2>
-                  <div className="grid grid-cols-2 gap-3 text-[0.9rem] max-[900px]:grid-cols-1">
-                    <p>
-                      <span className="font-semibold">Case number:</span>{" "}
-                      {openCaseDetail.case.case_number}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Patient ID:</span>{" "}
-                      {openCaseDetail.case.patient_id}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Patient name:</span>{" "}
-                      {openCaseDetail.case.patient_name}
-                    </p>
-                    <p>
-                      <span className="font-semibold">PhilHealth PIN:</span>{" "}
-                      {openCaseDetail.case.philhealth_pin}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Membership:</span>{" "}
-                      {openCaseDetail.case.membership_category}
-                    </p>
-                    <p>
-                      <span className="font-semibold">
-                        Attending physician:
-                      </span>{" "}
-                      {openCaseDetail.case.attending_physician}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Ward / Unit:</span>{" "}
-                      {openCaseDetail.case.ward_unit}
-                    </p>
-                  </div>
-                </section>
-
-                <section className="rounded-[16px] border border-line bg-card p-4">
-                  <h2 className="mb-3 text-[1rem] font-semibold">Milestones</h2>
-                  <div className="grid grid-cols-2 gap-3 text-[0.9rem] max-[900px]:grid-cols-1">
-                    <p>
-                      <span className="font-semibold">Admission date:</span>{" "}
-                      {openCaseDetail.milestones.admission_date}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Discharge date:</span>{" "}
-                      {openCaseDetail.milestones.discharge_date ?? "--"}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Closure date:</span>{" "}
-                      {openCaseDetail.milestones.closure_date ?? "--"}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Latest monitoring:</span>{" "}
-                      {openCaseDetail.monitoring.latest_status ?? "--"}
-                    </p>
-                  </div>
-                </section>
-              </div>
-            ) : null}
-          </section>
-        </div>
-      ) : null}
     </>
   );
 }
