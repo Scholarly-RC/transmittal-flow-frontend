@@ -4,7 +4,6 @@ import { useState } from "react";
 import { deactivateOrganizationAction } from "@/app/actions/organizations";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -48,11 +47,9 @@ export function DeactivateOrganizationButton({
                 Cancel
               </Button>
             </AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Button type="submit" className="btn-primary">
-                Confirm Deactivate
-              </Button>
-            </AlertDialogAction>
+            <Button type="submit" className="btn-primary">
+              Confirm Deactivate
+            </Button>
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>

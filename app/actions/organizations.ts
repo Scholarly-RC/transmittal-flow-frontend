@@ -6,7 +6,9 @@ import {
   bootstrapOrganizationAdmin,
   createOrganization,
   deactivateOrganization,
+  deleteOrganization,
 } from "@/lib/api";
+import { isNextRedirectError } from "@/lib/is-next-redirect-error";
 import { getAccessToken } from "@/lib/session";
 
 function withMessage(path: string, key: "error" | "notice", message: string) {
@@ -35,6 +37,7 @@ export async function createOrganizationAction(formData: FormData) {
       withMessage(PAGE_PATH, "notice", `Organization "${name}" created.`),
     );
   } catch (error) {
+    if (isNextRedirectError(error)) throw error;
     if (error instanceof ApiError) {
       redirect(withMessage(PAGE_PATH, "error", error.message));
     }
@@ -54,12 +57,33 @@ export async function deactivateOrganizationAction(formData: FormData) {
     await deactivateOrganization(token, organizationId);
     redirect(withMessage(PAGE_PATH, "notice", "Organization deactivated."));
   } catch (error) {
+    if (isNextRedirectError(error)) throw error;
     if (error instanceof ApiError) {
       redirect(withMessage(PAGE_PATH, "error", error.message));
     }
     redirect(
       withMessage(PAGE_PATH, "error", "Failed to deactivate organization."),
     );
+  }
+}
+
+export async function deleteOrganizationAction(formData: FormData) {
+  const token = await requireToken();
+  const organizationId = String(formData.get("organization_id") ?? "").trim();
+
+  if (!organizationId) {
+    redirect(withMessage(PAGE_PATH, "error", "Invalid organization ID."));
+  }
+
+  try {
+    await deleteOrganization(token, organizationId);
+    redirect(withMessage(PAGE_PATH, "notice", "Organization deleted."));
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    if (error instanceof ApiError) {
+      redirect(withMessage(PAGE_PATH, "error", error.message));
+    }
+    redirect(withMessage(PAGE_PATH, "error", "Failed to delete organization."));
   }
 }
 
@@ -95,6 +119,7 @@ export async function bootstrapOrganizationAdminAction(formData: FormData) {
       ),
     );
   } catch (error) {
+    if (isNextRedirectError(error)) throw error;
     if (error instanceof ApiError) {
       redirect(withMessage(PAGE_PATH, "error", error.message));
     }

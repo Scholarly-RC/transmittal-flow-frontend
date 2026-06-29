@@ -12,6 +12,7 @@ import type { Organization } from "@/lib/api";
 import { BootstrapAdminForOrgModal } from "./bootstrap-admin-for-org-modal";
 import { CreateOrganizationModal } from "./create-organization-modal";
 import { DeactivateOrganizationButton } from "./deactivate-organization-button";
+import { DeleteOrganizationButton } from "./delete-organization-button";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-PH", {
@@ -81,6 +82,9 @@ export function OrganizationsPageView({
                 <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
                   Created
                 </TableHead>
+                <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem] text-left font-mono text-[0.72rem] text-muted uppercase">
+                  Members
+                </TableHead>
                 <TableHead className="border-b border-line px-[0.64rem] py-[0.7rem]" />
               </TableRow>
             </TableHeader>
@@ -88,7 +92,7 @@ export function OrganizationsPageView({
               {organizations.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="px-[0.64rem] py-[1.1rem] text-center text-muted"
                   >
                     No organizations found.
@@ -113,6 +117,9 @@ export function OrganizationsPageView({
                   </TableCell>
                   <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
                     {formatDate(organization.created_at)}
+                  </TableCell>
+                  <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left text-[0.82rem] text-muted">
+                    {organization.member_count}
                   </TableCell>
                   <TableCell className="border-b border-line px-[0.64rem] py-[0.7rem] text-left">
                     <div className="flex flex-wrap items-center gap-2">
@@ -139,6 +146,12 @@ export function OrganizationsPageView({
                             organizationName={organization.name}
                           />
                         </>
+                      ) : null}
+                      {organization.member_count === 0 ? (
+                        <DeleteOrganizationButton
+                          organizationId={organization.id}
+                          organizationName={organization.name}
+                        />
                       ) : null}
                     </div>
                   </TableCell>

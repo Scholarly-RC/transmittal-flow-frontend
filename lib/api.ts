@@ -20,7 +20,7 @@ export type AuthTokenResponse = {
 
 export type AuthUser = {
   id: string;
-  organization_id: string;
+  organization_id: string | null;
   username: string;
   role: string | null;
   name: string | null;
@@ -189,7 +189,7 @@ type QueueParams = {
 };
 
 type RequestOptions = {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   token?: string;
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined>;
@@ -722,6 +722,7 @@ export type Organization = {
   name: string;
   is_active: boolean;
   created_at: string;
+  member_count: number;
 };
 
 export type OrganizationListResponse = {
@@ -789,6 +790,16 @@ export async function deactivateOrganization(
       token,
     },
   );
+}
+
+export async function deleteOrganization(
+  token: string,
+  organizationId: string,
+) {
+  return requestJson<void>(`/admin/organizations/${organizationId}`, {
+    method: "DELETE",
+    token,
+  });
 }
 
 export async function bootstrapOrganizationAdmin(
