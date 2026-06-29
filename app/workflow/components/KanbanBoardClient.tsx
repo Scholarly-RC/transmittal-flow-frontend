@@ -193,7 +193,11 @@ export function KanbanBoardClient({
           ) : null}
         </div>
       </div>
-      <KanbanBoard user={user} initialCards={initialCards} />
+      <KanbanBoard
+        user={user}
+        initialCards={initialCards}
+        organizationId={organizationId}
+      />
       <div className="mt-[0.8rem] flex flex-wrap items-center gap-2">
         {queueKeys.map((queue) => {
           const hasMore =

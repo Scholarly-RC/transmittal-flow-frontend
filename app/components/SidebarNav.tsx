@@ -45,6 +45,11 @@ export function SidebarNav({
         <p className="text-[0.84rem] text-muted">
           Signed in as <strong>{user.name || user.username}</strong>
         </p>
+        {user.organization_name ? (
+          <p className="text-[0.84rem] text-muted">
+            Organization: <strong>{user.organization_name}</strong>
+          </p>
+        ) : null}
       </div>
 
       <nav className="grid gap-[0.42rem]" aria-label="Main navigation">

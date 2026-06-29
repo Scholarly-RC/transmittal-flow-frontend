@@ -42,14 +42,15 @@ function ConfirmationModal({
   onConfirm,
   children,
 }: ConfirmationModalProps) {
+  const resolvedDescription =
+    description ?? "Review the details below before confirming this action.";
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description ? (
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          ) : null}
+          <AlertDialogDescription>{resolvedDescription}</AlertDialogDescription>
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>

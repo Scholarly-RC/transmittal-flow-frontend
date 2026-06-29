@@ -6,6 +6,7 @@ import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
@@ -144,6 +145,9 @@ export function UsersTable({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Edit User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Update the selected user&apos;s name, role, or account status.
+            </AlertDialogDescription>
           </AlertDialogHeader>
 
           {editTarget && (

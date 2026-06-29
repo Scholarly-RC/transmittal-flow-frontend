@@ -21,6 +21,7 @@ export type AuthTokenResponse = {
 export type AuthUser = {
   id: string;
   organization_id: string | null;
+  organization_name: string | null;
   username: string;
   role: string | null;
   name: string | null;
@@ -97,6 +98,22 @@ export type CaseListResponse = {
   total: number;
 };
 
+export type HistoryEntry = {
+  id: number;
+  action_type: string;
+  previous_main_status: string | null;
+  previous_sub_status: string | null;
+  new_main_status: string;
+  new_sub_status: string | null;
+  updated_by_id: string;
+  updated_by_user_id: string | null;
+  updated_by_role: string;
+  updated_by_name: string | null;
+  remarks: string | null;
+  metadata_json: string | null;
+  created_at: string;
+};
+
 export type CaseDocument = {
   id: string;
   case_id: string;
@@ -119,6 +136,80 @@ export type Transmittal = {
   transmitted_by: string;
   document_id: string | null;
   created_at: string;
+};
+
+export type CaseDetail = {
+  case: {
+    id: string;
+    patient_id: string;
+    case_number: string;
+    patient_name: string;
+    philhealth_pin: string;
+    membership_category: string;
+    initial_eligibility_check: string;
+    attending_physician: string;
+    ward_unit: string;
+  };
+  workflow: {
+    main_status: string;
+    sub_status: string | null;
+    current_owner_role: string;
+    pending_action: string;
+    is_deficient: boolean;
+    is_returned: boolean;
+    remarks: string | null;
+    deficiency_reason: string | null;
+    return_reason: string | null;
+  };
+  milestones: {
+    admission_date: string;
+    discharge_date: string | null;
+    discharge_remarks: string | null;
+    created_at: string;
+    updated_at: string;
+    closure_date: string | null;
+  };
+  preparation: {
+    pbef_started_at: string | null;
+    pbef_completed_at: string | null;
+    completeness_checked_at: string | null;
+    scanning_date: string | null;
+    final_review_date: string | null;
+    batch_reference: string | null;
+  };
+  transmittals: Transmittal[];
+  monitoring: {
+    date_transmitted: string | null;
+    philhealth_branch: string | null;
+    monitoring_updated_at: string | null;
+    approval_date: string | null;
+    payment_date: string | null;
+    payment_reference: string | null;
+    latest_status: string | null;
+    latest_status_date: string | null;
+    is_terminal: boolean;
+    requires_reroute: boolean;
+    next_follow_up_action: string;
+  };
+  progress: {
+    phase: string;
+    queue: string;
+    pending_action: string;
+    preparation: {
+      current_step: string | null;
+      completed_steps: number;
+      total_steps: number;
+      is_ready_for_transmittal: boolean;
+    };
+  };
+  follow_up: {
+    requires_follow_up: boolean;
+    follow_up_reason: string | null;
+    assigned_owner: string;
+    recommended_action: string;
+  };
+  rollback_requests: RollbackRequest[];
+  history: HistoryEntry[];
 };
 
 export type RollbackRequest = {
@@ -403,6 +494,19 @@ type ReroutePayload = {
 export async function getDashboardData(token: string) {
   const summary = await requestJson<CaseSummary>("/cases/summary", { token });
   return { summary };
+}
+
+export async function getCaseDetail(
+  caseId: string,
+  token: string,
+  params: { organization_id?: string } = {},
+) {
+  return requestJson<CaseDetail>(`/cases/${caseId}`, {
+    token,
+    query: {
+      organization_id: params.organization_id,
+    },
+  });
 }
 
 export async function createCase(token: string, payload: CaseCreatePayload) {
