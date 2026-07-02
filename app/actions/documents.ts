@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { apiBaseUrl, getCurrentUser } from "@/lib/api";
+import { buildApiUrl, getCurrentUser } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
 
 async function requireToken() {
@@ -38,7 +38,7 @@ export async function uploadDocumentAction(
   backendForm.append("file", file);
   backendForm.append("document_type", documentType);
 
-  const response = await fetch(`${apiBaseUrl}/cases/${caseId}/documents`, {
+  const response = await fetch(buildApiUrl(`/cases/${caseId}/documents`), {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: backendForm,

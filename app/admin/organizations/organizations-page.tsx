@@ -1,17 +1,14 @@
 import { AlertCircle } from "lucide-react";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/app/components/app-shell";
-import { ApiError, getCurrentUser, getOrganizations } from "@/lib/api";
+import { QueryParamToasts } from "@/components/query-param-toasts";
+import { ApiError, getOrganizations } from "@/lib/api";
+import { getAuthenticatedSession } from "@/lib/auth";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
-import { getAccessToken } from "@/lib/session";
 import { OrganizationsPageView } from "./components/organizations-page-view";
 
 export default async function OrganizationsAdminPage() {
-  const token = await getAccessToken();
-  if (!token) redirect("/login");
-
   try {
-    const currentUser = await getCurrentUser(token);
+    const { token, currentUser } = await getAuthenticatedSession();
     if (!currentUser.is_superadmin) {
       redirect("/");
     }
@@ -19,26 +16,25 @@ export default async function OrganizationsAdminPage() {
     const { items: organizations, total } = await getOrganizations(token);
 
     return (
-      <AppShell
-        user={currentUser}
-        activePage="organizations"
-        toasts={[
-          {
-            queryKey: "error",
-            title: "Error",
-            fallbackMessage: "An error occurred.",
-            kind: "error",
-          },
-          {
-            queryKey: "notice",
-            title: "Success",
-            fallbackMessage: "Action completed.",
-            kind: "success",
-          },
-        ]}
-      >
+      <>
+        <QueryParamToasts
+          toasts={[
+            {
+              queryKey: "error",
+              title: "Error",
+              fallbackMessage: "An error occurred.",
+              kind: "error",
+            },
+            {
+              queryKey: "notice",
+              title: "Success",
+              fallbackMessage: "Action completed.",
+              kind: "success",
+            },
+          ]}
+        />
         <OrganizationsPageView organizations={organizations} total={total} />
-      </AppShell>
+      </>
     );
   } catch (error) {
     if (isNextRedirectError(error)) {

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { apiBaseUrl } from "@/lib/api";
+import { buildApiUrl } from "@/lib/api";
 import { getAccessToken } from "@/lib/session";
 
 export async function GET(
@@ -10,7 +10,7 @@ export async function GET(
   const token = await getAccessToken();
   if (!token) return new NextResponse("Unauthorized", { status: 401 });
 
-  const upstream = await fetch(`${apiBaseUrl}/documents/${id}/download`, {
+  const upstream = await fetch(buildApiUrl(`/documents/${id}/download`), {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });

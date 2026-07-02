@@ -1,16 +1,13 @@
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { SidebarNav } from "@/app/components/SidebarNav";
-import { QueryParamToast } from "@/components/query-param-toast";
+import { QueryParamToasts } from "@/components/query-param-toasts";
 import {
   ApiError,
-  getCurrentUser,
   getOrganizations,
   getQueue,
   type Organization,
 } from "@/lib/api";
+import { getAuthenticatedSession } from "@/lib/auth";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
-import { getAccessToken } from "@/lib/session";
 import { KanbanPageView } from "./components/kanban-page-view";
 import { buildKanbanCards } from "./lib";
 
@@ -29,10 +26,8 @@ function toLimit(value: string | string[] | undefined) {
 }
 
 export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
-  const token = await getAccessToken();
-  if (!token) redirect("/login");
-
   try {
+    const { token, currentUser } = await getAuthenticatedSession();
     const params = (await searchParams) ?? {};
     const rawSearch = params.search;
     const search =
@@ -44,7 +39,6 @@ export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
     const preparationLimit = toLimit(params.preparationLimit);
     const transmittalLimit = toLimit(params.transmittalLimit);
     const monitoringLimit = toLimit(params.monitoringLimit);
-    const currentUser = await getCurrentUser(token);
     const requestedOrganizationId =
       typeof params.organizationId === "string"
         ? params.organizationId
@@ -98,49 +92,48 @@ export default async function WorkflowPage({ searchParams }: KanbanPageProps) {
 
     return (
       <>
-        <Suspense>
-          <QueryParamToast
-            queryKey="error"
-            title="Error"
-            fallbackMessage="An error occurred."
-            kind="error"
+        <QueryParamToasts
+          toasts={[
+            {
+              queryKey: "error",
+              title: "Error",
+              fallbackMessage: "An error occurred.",
+              kind: "error",
+            },
+            {
+              queryKey: "notice",
+              title: "Success",
+              fallbackMessage: "Action completed.",
+              kind: "success",
+            },
+          ]}
+        />
+        <div className="pt-4 max-[1080px]:pt-0">
+          <KanbanPageView
+            currentUser={currentUser}
+            cards={cards}
+            search={search}
+            organizations={organizations}
+            selectedOrganizationId={selectedOrganizationId}
+            loadMore={{
+              pageSize: PAGE_SIZE,
+              preparation: {
+                total: preparation.total,
+                shown: preparation.items.length,
+                limit: preparationLimit,
+              },
+              transmittal: {
+                total: transmittal.total,
+                shown: transmittal.items.length,
+                limit: transmittalLimit,
+              },
+              monitoring: {
+                total: monitoring.total,
+                shown: monitoring.items.length,
+                limit: monitoringLimit,
+              },
+            }}
           />
-          <QueryParamToast
-            queryKey="notice"
-            title="Success"
-            fallbackMessage="Action completed."
-            kind="success"
-          />
-        </Suspense>
-        <div className="mx-auto grid w-[min(1840px,calc(100vw-2rem))] grid-cols-[280px_minmax(0,1fr)] items-start gap-4 px-0 pt-[1.2rem] pb-[2.5rem] max-[1080px]:w-[min(100vw-1rem,100%)] max-[1080px]:grid-cols-1 max-[1080px]:pt-[0.85rem] max-[720px]:w-[min(100vw-1rem,100%)] max-[720px]:pt-[0.85rem]">
-          <SidebarNav user={currentUser} activePage="workflow" />
-          <div className="pt-4 max-[1080px]:pt-0">
-            <KanbanPageView
-              currentUser={currentUser}
-              cards={cards}
-              search={search}
-              organizations={organizations}
-              selectedOrganizationId={selectedOrganizationId}
-              loadMore={{
-                pageSize: PAGE_SIZE,
-                preparation: {
-                  total: preparation.total,
-                  shown: preparation.items.length,
-                  limit: preparationLimit,
-                },
-                transmittal: {
-                  total: transmittal.total,
-                  shown: transmittal.items.length,
-                  limit: transmittalLimit,
-                },
-                monitoring: {
-                  total: monitoring.total,
-                  shown: monitoring.items.length,
-                  limit: monitoringLimit,
-                },
-              }}
-            />
-          </div>
         </div>
       </>
     );

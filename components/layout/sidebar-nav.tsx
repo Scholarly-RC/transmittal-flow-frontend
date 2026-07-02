@@ -1,34 +1,39 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import type { AuthUser } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { QueueNotifier } from "./QueueNotifier";
+import { QueueNotifier } from "./queue-notifier";
 
-export type ActivePage =
+type ActivePage =
   | "dashboard"
   | "workflow"
   | "operations"
   | "users"
   | "organizations"
   | "requests";
-function a(page: ActivePage, target: ActivePage) {
-  return page === target;
+
+function getActivePage(pathname: string): ActivePage {
+  if (pathname.startsWith("/workflow")) return "workflow";
+  if (pathname.startsWith("/operations")) return "operations";
+  if (pathname.startsWith("/users")) return "users";
+  if (pathname.startsWith("/admin/organizations")) return "organizations";
+  if (pathname.startsWith("/requests")) return "requests";
+  return "dashboard";
 }
 
-export function SidebarNav({
-  user,
-  activePage,
-}: {
-  user: AuthUser;
-  activePage: ActivePage;
-}) {
+export function SidebarNav({ user }: { user: AuthUser }) {
+  const pathname = usePathname();
+  const activePage = getActivePage(pathname);
   const role = user.role;
   const isManagement = role === "MANAGEMENT";
   const isSuperadmin = user.is_superadmin;
   const canAccessOperations = isManagement || isSuperadmin;
   const canAccessUsers = isManagement || isSuperadmin;
-  const workflowActive = a(activePage, "workflow");
+  const workflowActive = activePage === "workflow";
   const dashboardHref = isSuperadmin ? "/admin" : "/";
 
   const sidebarLinkClass = (isActive: boolean) =>
@@ -55,7 +60,7 @@ export function SidebarNav({
       <nav className="grid gap-[0.42rem]" aria-label="Main navigation">
         <Link
           href={dashboardHref}
-          className={sidebarLinkClass(a(activePage, "dashboard"))}
+          className={sidebarLinkClass(activePage === "dashboard")}
         >
           Dashboard
         </Link>
@@ -67,7 +72,7 @@ export function SidebarNav({
         {isSuperadmin && (
           <Link
             href="/admin/organizations"
-            className={sidebarLinkClass(a(activePage, "organizations"))}
+            className={sidebarLinkClass(activePage === "organizations")}
           >
             Organizations
           </Link>
@@ -77,14 +82,14 @@ export function SidebarNav({
           <>
             <Link
               href="/operations"
-              className={sidebarLinkClass(a(activePage, "operations"))}
+              className={sidebarLinkClass(activePage === "operations")}
             >
               Operations
             </Link>
             {canAccessUsers && (
               <Link
                 href="/users"
-                className={sidebarLinkClass(a(activePage, "users"))}
+                className={sidebarLinkClass(activePage === "users")}
               >
                 Users
               </Link>
@@ -95,7 +100,7 @@ export function SidebarNav({
         {isManagement && (
           <Link
             href="/requests"
-            className={sidebarLinkClass(a(activePage, "requests"))}
+            className={sidebarLinkClass(activePage === "requests")}
           >
             Requests
           </Link>

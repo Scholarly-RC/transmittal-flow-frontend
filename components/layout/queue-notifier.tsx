@@ -39,14 +39,14 @@ export function QueueNotifier({ role }: { role: string | null }) {
     const roleKey = role;
     const fields = ROLE_FIELDS[roleKey];
     if (!fields) return;
+    const roleFields = fields;
 
     async function poll() {
-      if (!fields) return;
       try {
         const res = await fetch("/api/summary", { cache: "no-store" });
         if (!res.ok) return;
         const summary: CaseSummary = await res.json();
-        const count = sumFields(summary, fields);
+        const count = sumFields(summary, roleFields);
         if (prevCount.current !== null && count > prevCount.current) {
           const diff = count - prevCount.current;
           toast.info(
@@ -55,7 +55,7 @@ export function QueueNotifier({ role }: { role: string | null }) {
         }
         prevCount.current = count;
       } catch {
-        // silent — avoid toast spam on transient network errors
+        // Silent by design to avoid toast spam on transient failures.
       }
     }
 

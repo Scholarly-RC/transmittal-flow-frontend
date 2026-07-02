@@ -1,16 +1,15 @@
 import { redirect } from "next/navigation";
-import { AppShell } from "@/app/components/app-shell";
+import { QueryParamToasts } from "@/components/query-param-toasts";
 import {
   ApiError,
-  getCurrentUser,
   getManagementAging,
   getManagementSummary,
   getOrganizations,
   getQueue,
   type Organization,
 } from "@/lib/api";
+import { getAuthenticatedSession } from "@/lib/auth";
 import { isNextRedirectError } from "@/lib/is-next-redirect-error";
-import { getAccessToken } from "@/lib/session";
 import { ManagementErrorPanel } from "./components/management-error-panel";
 import { ManagementPageView } from "./components/management-page-view";
 
@@ -19,12 +18,9 @@ export default async function ManagementPage({
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const token = await getAccessToken();
-  if (!token) redirect("/login");
-
   try {
+    const { token, currentUser } = await getAuthenticatedSession();
     const params = (await searchParams) ?? {};
-    const currentUser = await getCurrentUser(token);
     const requestedOrganizationId =
       typeof params.organizationId === "string"
         ? params.organizationId
@@ -100,18 +96,17 @@ export default async function ManagementPage({
       .slice(0, 10);
 
     return (
-      <AppShell
-        user={currentUser}
-        activePage="operations"
-        toasts={[
-          {
-            queryKey: "error",
-            title: "Error",
-            fallbackMessage: "An error occurred.",
-            kind: "error",
-          },
-        ]}
-      >
+      <>
+        <QueryParamToasts
+          toasts={[
+            {
+              queryKey: "error",
+              title: "Error",
+              fallbackMessage: "An error occurred.",
+              kind: "error",
+            },
+          ]}
+        />
         <ManagementPageView
           aging={aging}
           summary={summary}
@@ -120,7 +115,7 @@ export default async function ManagementPage({
           organizations={organizations}
           selectedOrganizationId={selectedOrganizationId}
         />
-      </AppShell>
+      </>
     );
   } catch (error) {
     if (isNextRedirectError(error)) {

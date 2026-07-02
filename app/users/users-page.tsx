@@ -1,16 +1,15 @@
 import { AlertCircle } from "lucide-react";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/app/components/app-shell";
+import { QueryParamToasts } from "@/components/query-param-toasts";
 import {
   ApiError,
   type AuthUser,
-  getCurrentUser,
   getOrganizations,
   getOrganizationUsers,
   getUsers,
   type Organization,
 } from "@/lib/api";
-import { getAccessToken } from "@/lib/session";
+import { getAuthenticatedSession } from "@/lib/auth";
 import { UsersPageView } from "./components/users-page-view";
 
 export default async function UsersPage({
@@ -18,12 +17,9 @@ export default async function UsersPage({
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const token = await getAccessToken();
-  if (!token) redirect("/login");
-
   try {
+    const { token, currentUser } = await getAuthenticatedSession();
     const params = (await searchParams) ?? {};
-    const currentUser = await getCurrentUser(token);
     const requestedOrganizationId =
       typeof params.organizationId === "string"
         ? params.organizationId
@@ -66,24 +62,23 @@ export default async function UsersPage({
     }
 
     return (
-      <AppShell
-        user={currentUser}
-        activePage="users"
-        toasts={[
-          {
-            queryKey: "error",
-            title: "Error",
-            fallbackMessage: "An error occurred.",
-            kind: "error",
-          },
-          {
-            queryKey: "notice",
-            title: "Success",
-            fallbackMessage: "Action completed.",
-            kind: "success",
-          },
-        ]}
-      >
+      <>
+        <QueryParamToasts
+          toasts={[
+            {
+              queryKey: "error",
+              title: "Error",
+              fallbackMessage: "An error occurred.",
+              kind: "error",
+            },
+            {
+              queryKey: "notice",
+              title: "Success",
+              fallbackMessage: "Action completed.",
+              kind: "success",
+            },
+          ]}
+        />
         <UsersPageView
           users={users}
           total={total}
@@ -92,7 +87,7 @@ export default async function UsersPage({
           organizations={organizations}
           selectedOrganizationId={selectedOrganizationId}
         />
-      </AppShell>
+      </>
     );
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
